@@ -69,6 +69,17 @@ leadEndpoint: '',   // заявки з /corporate/
 - **Вказати URL:** форма надсилає JSON `POST` на цю адресу. Підходить Formspree, Make, n8n,
   Google Apps Script, Telegram-бот або власний бекенд.
 
+## Перегляд на GitHub Pages
+
+`.github/workflows/pages.yml` збирає сайт і публікує його на GitHub Pages після кожного push у
+робочу гілку (або вручну: Actions → GitHub Pages → Run workflow).
+
+1. Settings → Pages → Build and deployment → Source: **GitHub Actions** (один раз).
+2. Адреса: `https://nevnineug.github.io/4Candles/`.
+
+Сайт там живе в підпапці `/4Candles/`, тому `scripts/github-pages-base.mjs` після збірки додає цю
+базу до всіх абсолютних шляхів. Якщо підключити власний домен, база стане порожньою і крок пропуститься.
+
 ## Старі посилання
 
 `redirects.mjs` містить понад 400 переадресацій: усі товари `/magazin/shop/<slug>/`, категорії,

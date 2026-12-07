@@ -1,0 +1,22 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CatalogView from '../../../components/CatalogView.astro';
+import { allCategories, productsIn, type Category, type Subcategory } from '../../../lib/catalog';
+
+export function getStaticPaths() {
+  return allCategories.flatMap((c) => c.subcategories.map((s) => ({ params: { cat: c.slug, sub: s.slug }, props: { category: c, sub: s } })));
+}
+const { category, sub } = Astro.props as { category: Category; sub: Subcategory };
+const items = productsIn(category.slug, sub.slug);
+const title = `${sub.name}`;
+---
+<Base title={`${sub.name} — ${category.name}`} description={`${sub.name} у розділі «${category.name}»: ${items.length} товарів. ${category.intro}`} image={category.image}>
+  <CatalogView
+    title={title}
+    intro={`Розділ «${category.name}». ${category.intro}`}
+    products={items}
+    category={category}
+    activeSub={sub.slug}
+    crumbs={[{ label: 'Каталог', href: '/catalog/' }, { label: category.name, href: `/catalog/${category.slug}/` }, { label: sub.name }]}
+  />
+</Base>

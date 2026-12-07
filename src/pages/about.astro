@@ -1,0 +1,116 @@
+---
+import InfoPage from '../layouts/InfoPage.astro';
+import Icon from '../components/Icon.astro';
+import { categories } from '../lib/catalog';
+const reasons = [
+  { icon: 'shield', title: 'Відповідальність за якість', text: 'Кожна партія проходить внутрішній контроль якості. Продукція має відповідні сертифікати та відповідає заявленим характеристикам.' },
+  { icon: 'star', title: 'Доступні та справедливі ціни', text: 'Працюємо напряму з постачальниками й оптимізуємо логістику, щоб утримувати конкурентні ціни навіть за нестабільного курсу.' },
+  { icon: 'check', title: 'Актуальна наявність', text: 'Сайт синхронізований зі складом — ви бачите реальну наявність без «сюрпризів» після оформлення.' },
+  { icon: 'bolt', title: 'Оперативність', text: 'Замовлення обробляємо максимально швидко, відправка — протягом 24 годин після оплати (у робочі дні).' },
+  { icon: 'return', title: 'Безпроблемне повернення', text: 'Працюємо за законодавством України й гарантуємо можливість повернення протягом 14 днів.' },
+  { icon: 'users', title: 'Довгострокова співпраця', text: 'Нам довіряють майстри, невеликі бренди, магазини хендмейду та корпоративні клієнти.' },
+] as const;
+const forWhom = ['маленький домашній бізнес', 'бренд, який тільки формується', 'подарунок для близької людини', 'перша спроба створити щось власноруч'];
+const pro = ['тестуємо поєднання восків і аромаолій', 'перевіряємо стабільність кольору', 'контролюємо якість ґнотів', 'допомагаємо підібрати оптимальні рішення'];
+---
+<InfoPage
+  title="Про нас"
+  metaTitle="Про 4Candles — український бренд матеріалів для свічок"
+  eyebrow="Наша історія"
+  lead="4Candles — український бренд матеріалів для створення свічок, який народився в непростий для країни час."
+  description="4Candles — український бренд професійних матеріалів для свічок і дифузорів. Наша історія, філософія та чому з нами вигідно працювати."
+  toc={[{ id: 'story', label: 'Історія' }, { id: 'focus', label: 'Спеціалізація' }, { id: 'philosophy', label: 'Філософія' }, { id: 'why', label: 'Чому ми' }, { id: 'mission', label: 'Місія' }]}
+>
+  <section id="story" class="story">
+    <figure class="story__img"><img src="/images/site/candle-linen.webp" alt="Свічка ручної роботи в бетонному кашпо" width="900" height="900" loading="eager" /></figure>
+    <div class="story__text">
+      <p>Ми почали працювати в період повномасштабної війни. Саме тоді ми зрозуміли: <strong>навіть у найтемніші часи світло має значення.</strong> Іноді буквально.</p>
+      <p>Ми пишаємося тим, що розвиваємо український бізнес, підтримуємо економіку та створюємо можливості для інших — майстрів, хендмейд-брендів і тих, хто тільки починає свою справу.</p>
+      <p class="quote">Для нас 4Candles — це не просто магазин. Це спільнота людей, які створюють затишок, тепло та світло своїми руками.</p>
+    </div>
+  </section>
+
+  <section id="focus" class="block">
+    <h2 class="block__h">Наша спеціалізація</h2>
+    <p class="p">Ми спеціалізуємося на роздрібному продажі високоякісних матеріалів для виробництва свічок та дифузорів. Ретельно відбираємо продукцію та працюємо лише з перевіреними постачальниками.</p>
+    <div class="cats">
+      {categories.filter((c) => c.count > 1).map((c) => (
+        <a href={`/catalog/${c.slug}/`} class="cat">
+          <img src={c.image} alt="" width="80" height="80" loading="lazy" />
+          <span>{c.name}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section id="philosophy" class="block">
+    <h2 class="block__h">Наша філософія</h2>
+    <p class="p">Ми — молода, амбітна компанія, головна мета якої — надавати клієнтам якісні товари та високий рівень сервісу. Ми розуміємо, що за кожним замовленням стоїть:</p>
+    <ul class="tags">{forWhom.map((t) => <li><Icon name="flame" size={16} />{t}</li>)}</ul>
+    <p class="p">Тому ставимося до кожного замовлення відповідально.</p>
+  </section>
+
+  <section id="why" class="block">
+    <h2 class="block__h">Чому вигідно працювати з нами</h2>
+    <div class="reasons">
+      {reasons.map((r) => (
+        <div class="reason"><span class="reason__i"><Icon name={r.icon} /></span><strong>{r.title}</strong><p>{r.text}</p></div>
+      ))}
+    </div>
+    <div class="pro">
+      <div>
+        <h3>Професійний підхід</h3>
+        <p>Ми не просто продаємо матеріали — ми глибоко розуміємо продукт. Наша команда постійно вдосконалює асортимент і розширює лінійку товарів.</p>
+      </div>
+      <ul>{pro.map((t) => <li><Icon name="check" size={18} />{t}</li>)}</ul>
+    </div>
+  </section>
+
+  <section id="mission" class="mission">
+    <p class="eyebrow">Наша місія</p>
+    <p class="mission__line">Ми хочемо, щоб в Україні з’являлося більше якісних локальних брендів.</p>
+    <p class="mission__line">Щоб кожен, хто мріє створювати свічки, мав доступ до професійних матеріалів.</p>
+    <p class="mission__line mission__line--accent">І щоб у кожному домі було більше світла — навіть у складні часи.</p>
+    <div class="mission__cta">
+      <a class="btn btn--light" href="/catalog/">До каталогу <Icon name="arrow-right" size={18} /></a>
+      <a class="btn btn--ghost-light" href="/academy/">Академія свічковаріння</a>
+    </div>
+  </section>
+</InfoPage>
+
+<style>
+  .story { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 2rem; align-items: center; }
+  .story__img { border-radius: var(--radius-xl); overflow: hidden; aspect-ratio: 4/5; background: var(--surface-2); }
+  .story__img img { width: 100%; height: 100%; object-fit: cover; }
+  .story__text { display: grid; gap: 1rem; color: var(--ink-2); line-height: 1.75; }
+  .story__text strong { color: var(--ink); }
+  .quote { font-family: var(--font-display); font-style: italic; font-size: var(--fs-xl); line-height: 1.4; color: var(--ink) !important; padding-left: 1.1rem; border-left: 3px solid var(--accent); }
+  .block { margin-top: clamp(2.5rem, 2rem + 2vw, 3.75rem); }
+  .block__h { font-family: var(--font-display); font-size: var(--fs-2xl); margin-bottom: 1rem; }
+  .p { color: var(--ink-2); line-height: 1.75; margin-bottom: 1.25rem; }
+  .cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; }
+  .cat { display: flex; align-items: center; gap: 0.65rem; padding: 0.5rem 0.75rem 0.5rem 0.5rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); text-decoration: none; font-weight: 600; font-size: var(--fs-sm); line-height: 1.25; transition: border-color .2s, transform .2s var(--ease); }
+  .cat:hover { border-color: var(--ink); transform: translateY(-2px); }
+  .cat img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex: none; background: var(--surface-2); }
+  .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+  .tags li { display: inline-flex; gap: 0.4rem; align-items: center; padding: 0.55rem 0.95rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; font-size: var(--fs-sm); }
+  .reasons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+  .reason { display: grid; gap: 0.4rem; align-content: start; padding: 1.35rem; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); }
+  .reason__i { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 0.4rem; }
+  .reason p { color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.6; }
+  .pro { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem; padding: 1.5rem; border-radius: var(--radius-lg); background: var(--sage-soft); }
+  .pro h3 { font-size: var(--fs-lg); margin-bottom: 0.4rem; }
+  .pro p { color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.6; }
+  .pro ul { list-style: none; display: grid; gap: 0.5rem; align-content: center; }
+  .pro li { display: flex; gap: 0.55rem; align-items: center; font-weight: 600; font-size: var(--fs-sm); }
+  .pro :global(svg) { color: var(--sage); flex: none; }
+  .mission { margin-top: clamp(2.5rem, 2rem + 2vw, 3.75rem); padding: clamp(1.75rem, 1rem + 3vw, 3rem); border-radius: var(--radius-xl); background: var(--ink); color: #f4efe8; display: grid; gap: 0.75rem; }
+  .mission .eyebrow { color: var(--flame-1); }
+  .mission__line { font-family: var(--font-display); font-size: var(--fs-xl); line-height: 1.35; }
+  .mission__line--accent { color: var(--flame-1); font-style: italic; }
+  .mission__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+  @media (max-width: 760px) {
+    .story, .pro, .reasons { grid-template-columns: 1fr; }
+    .story__img { aspect-ratio: 16/10; }
+  }
+</style>

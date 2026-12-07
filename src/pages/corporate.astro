@@ -1,0 +1,316 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ProductRail from '../components/ProductRail.astro';
+import { products } from '../lib/catalog';
+import { site } from '../data/site';
+
+const boxes = products.filter((p) => /^(Бокс|Набір для свічковаріння|Набір для)/.test(p.name)).slice(0, 12);
+const audience = [
+  { icon: 'users', title: 'HR-відділам', text: 'подарунки співробітникам' },
+  { icon: 'gift', title: 'Бізнесам', text: 'подарунки клієнтам і партнерам' },
+  { icon: 'sparkles', title: 'Івент-агенціям', text: 'інтерактив для гостей' },
+  { icon: 'palette', title: 'Маркетинг-командам', text: 'брендований формат' },
+  { icon: 'star', title: 'Тим, хто шукає нестандартне', text: 'приємна активність до свята' },
+] as const;
+const advantages = [
+  { icon: 'droplet', title: 'Індивідуальний підбір аромату', text: 'Під формат заходу, сезон або вподобання аудиторії: легкий весняний, теплий осінній, святковий зимовий чи нейтральний корпоративний.' },
+  { icon: 'clock', title: 'Від 3 днів', text: 'Швидкі терміни виконання — залежно від кількості та формату.' },
+  { icon: 'palette', title: 'Готові рішення або брендування', text: 'Адаптуємо наповнення та оформлення під вашу компанію або подію.' },
+  { icon: 'book', title: 'Договір поставки', text: 'Працюємо з фізичними, юридичними особами та ФОП.' },
+  { icon: 'building', title: 'Безготівковий розрахунок', text: 'Виставляємо рахунок і надаємо всі видаткові документи.' },
+] as const;
+const steps = [
+  { title: 'Заявка', text: 'Залиште контакти — передзвонимо протягом робочого дня.' },
+  { title: 'Концепція', text: 'Підберемо бокс, аромати й оформлення під ваш бюджет.' },
+  { title: 'Зразок і рахунок', text: 'Погоджуємо деталі, укладаємо договір за потреби.' },
+  { title: 'Виготовлення та доставка', text: 'Від 3 днів. Відправимо в офіс або кожному співробітнику.' },
+];
+---
+<Base
+  title="Корпоративні подарунки та майстер-класи зі свічок"
+  description="Бокси для створення свічок та аромадифузорів для HR, бізнесу та івентів: корпоративні подарунки, майстер-класи, брендування, оплата за рахунком. Від 3 днів."
+  image="/images/site/gifts.webp"
+>
+  <section class="corp-hero">
+    <div class="container corp-hero__grid">
+      <div class="corp-hero__copy">
+        <Breadcrumbs items={[{ label: 'Для бізнесу' }]} />
+        <p class="eyebrow">Корпоративні рішення</p>
+        <h1 class="corp-hero__h">Подарунок, який <em>залишає враження</em></h1>
+        <p class="lead">Бокси для створення свічок та аромадифузорів — для команди, клієнтів і гостей вашої події. Без шаблонних сувенірів.</p>
+        <div class="corp-hero__cta">
+          <a class="btn btn--accent btn--lg" href="#lead">Отримати пропозицію <Icon name="arrow-right" /></a>
+          <a class="btn btn--ghost btn--lg" href={site.corporatePhone.href}><Icon name="phone" size={18} /> {site.corporatePhone.display}</a>
+        </div>
+        <ul class="corp-hero__facts">
+          <li><strong>від 3</strong> днів виконання</li>
+          <li><strong>ФОП / ТОВ</strong> договір і рахунок</li>
+          <li><strong>Брендування</strong> за потреби</li>
+        </ul>
+      </div>
+      <div class="corp-hero__media">
+        <img src="/images/site/gifts.webp" alt="Подарункові бокси 4Candles" width="900" height="1200" loading="eager" fetchpriority="high" />
+        <div class="corp-hero__badge"><Icon name="gift" /> <span>Відправимо в офіс<br />або кожному співробітнику</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">Ідеально для</p>
+      <h2 class="h2">Кому підходить</h2>
+      <ul class="aud">
+        {audience.map((a) => <li class="aud__i reveal"><Icon name={a.icon} /><strong>{a.title}</strong><span>{a.text}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="formats">
+    <div class="container">
+      <p class="eyebrow">Формати</p>
+      <h2 class="h2">Що ми пропонуємо</h2>
+      <div class="formats">
+        <article class="format reveal">
+          <img src="/images/site/bubble-wide.webp" alt="" width="1200" height="700" loading="lazy" />
+          <div class="format__body">
+            <span class="format__tag"><Icon name="gift" size={16} /> Корпоративні подарунки</span>
+            <h3>Бокси для створення свічок або аромадифузорів</h3>
+            <p>Як подарунок співробітникам, клієнтам чи партнерам.</p>
+            <ul class="ticks">
+              <li><Icon name="check" size={16} /> Нестандартне рішення</li>
+              <li><Icon name="check" size={16} /> Різні варіанти боксів та наповнення</li>
+              <li><Icon name="check" size={16} /> Масштабування під необхідну кількість</li>
+              <li><Icon name="check" size={16} /> Брендування за потреби</li>
+              <li><Icon name="check" size={16} /> Відправка на адресу співробітника або вашого офісу</li>
+            </ul>
+          </div>
+        </article>
+        <article class="format reveal">
+          <img src="/images/site/tools.webp" alt="" width="1200" height="700" loading="lazy" />
+          <div class="format__body">
+            <span class="format__tag"><Icon name="sparkles" size={16} /> Інтерактив на заходах</span>
+            <h3>Майстер-клас для гостей або команди</h3>
+            <p>Учасники створюють свічку або дифузор під час події та забирають результат із собою. До боксу можна додати буклети, листівки, мерч чи інші рекламні елементи.</p>
+            <div class="chips">
+              {['тімбілдінги', 'корпоративи', 'презентації', 'закриті заходи', 'дні народження та приватні події'].map((t) => <span class="chip">{t}</span>)}
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  {boxes.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <div class="sec-head">
+          <div><p class="eyebrow">Варіанти наповнення</p><h2 class="h2">Бокси та набори</h2></div>
+          <a class="link-arrow" href="/catalog/podarunky/">Усі подарунки <Icon name="arrow-right" size={18} /></a>
+        </div>
+        <ProductRail products={boxes} label="Бокси та набори" />
+      </div>
+    </section>
+  )}
+
+  <section class="section section--alt">
+    <div class="container">
+      <p class="eyebrow">Переваги</p>
+      <h2 class="h2">Чому з нами просто</h2>
+      <div class="adv">
+        {advantages.map((a) => <div class="adv__i reveal"><span class="adv__icon"><Icon name={a.icon} /></span><strong>{a.title}</strong><p>{a.text}</p></div>)}
+      </div>
+      <ol class="flow">
+        {steps.map((s, i) => <li class="reveal"><span class="flow__n">{String(i + 1).padStart(2, '0')}</span><strong>{s.title}</strong><p>{s.text}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="lead">
+    <div class="container lead-box">
+      <div class="lead-box__copy">
+        <p class="eyebrow">Отримати корпоративну пропозицію</p>
+        <h2 class="h2">Розкажіть про ваш запит</h2>
+        <p>Телефонуйте, напишіть нам в Instagram або заповніть форму — ми з вами зв’яжемося.</p>
+        <ul class="lead-box__contacts">
+          <li><a href={site.corporatePhone.href}><Icon name="phone" size={18} /> {site.corporatePhone.display}</a></li>
+          <li><a href={site.instagram.href} target="_blank" rel="noopener"><Icon name="instagram" size={18} /> {site.instagram.handle}</a></li>
+          <li><a href={`mailto:${site.email}`}><Icon name="mail" size={18} /> {site.email}</a></li>
+        </ul>
+      </div>
+      <form class="lead-form" data-lead data-endpoint={site.leadEndpoint} novalidate>
+        <div class="lead-form__grid">
+          <label class="field"><span class="field__label">Ім’я <span class="req">*</span></span><input class="input" name="name" autocomplete="name" required /><span class="field__error" hidden>Вкажіть ім’я</span></label>
+          <label class="field"><span class="field__label">Компанія</span><input class="input" name="company" autocomplete="organization" /></label>
+          <label class="field"><span class="field__label">Телефон <span class="req">*</span></span><input class="input" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380 __ ___ __ __" required data-phone /><span class="field__error" hidden>Формат +380 XX XXX XX XX</span></label>
+          <label class="field"><span class="field__label">Email <span class="req">*</span></span><input class="input" name="email" type="email" autocomplete="email" required /><span class="field__error" hidden>Перевірте email</span></label>
+        </div>
+        <fieldset class="lead-form__set">
+          <legend class="field__label">Формат</legend>
+          <div class="chips">
+            <label class="chip-check"><input type="radio" name="format" value="Подарунки" checked /><span>Подарунки</span></label>
+            <label class="chip-check"><input type="radio" name="format" value="Майстер-клас" /><span>Майстер-клас</span></label>
+            <label class="chip-check"><input type="radio" name="format" value="Ще не визначились" /><span>Ще не визначились</span></label>
+          </div>
+        </fieldset>
+        <div class="lead-form__grid">
+          <label class="field"><span class="field__label">Кількість, шт.</span><input class="input" name="qty" type="number" min="1" inputmode="numeric" placeholder="Наприклад, 30" /></label>
+          <label class="field"><span class="field__label">Бажана дата</span><input class="input" name="date" type="date" /></label>
+        </div>
+        <label class="field"><span class="field__label">Коментар</span><textarea class="textarea" name="comment" rows="3" placeholder="Бюджет, побажання до аромату чи брендування"></textarea></label>
+        <button class="btn btn--accent btn--lg btn--block" type="submit">Надіслати заявку</button>
+        <p class="lead-form__legal">Надсилаючи форму, ви погоджуєтеся на обробку персональних даних для зв’язку з вами.</p>
+        <div class="lead-form__done" data-done hidden>
+          <span class="lead-form__done-i"><Icon name="check" size={28} /></span>
+          <h3>Дякуємо! Заявку сформовано</h3>
+          <p data-done-text>Ми зв’яжемося з вами найближчим часом.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { maskPhone, isPhoneValid, isEmailValid, setFieldError } from '../lib/forms';
+  import { site } from '../data/site';
+  import { toast } from '../lib/store';
+
+  const form = document.querySelector<HTMLFormElement>('[data-lead]');
+  if (form) {
+    maskPhone(form.querySelector<HTMLInputElement>('[data-phone]')!);
+    const done = form.querySelector<HTMLElement>('[data-done]')!;
+    const doneText = form.querySelector<HTMLElement>('[data-done-text]')!;
+    form.addEventListener('input', (e) => {
+      const el = e.target as HTMLInputElement;
+      if (el.getAttribute('aria-invalid') === 'true') setFieldError(el, false);
+    });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = new FormData(form);
+      const get = (k: string) => String(f.get(k) ?? '').trim();
+      const checks: [string, boolean][] = [
+        ['name', get('name').length > 1],
+        ['phone', isPhoneValid(get('phone'))],
+        ['email', isEmailValid(get('email'))],
+      ];
+      let first: HTMLInputElement | null = null;
+      for (const [name, ok] of checks) {
+        const el = form.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
+        setFieldError(el, !ok);
+        if (!ok && !first) first = el;
+      }
+      if (first) { (first as HTMLInputElement).focus(); return; }
+
+      const data = Object.fromEntries(['name', 'company', 'phone', 'email', 'format', 'qty', 'date', 'comment'].map((k) => [k, get(k)]));
+      const text = [
+        'Корпоративна заявка 4Candles',
+        `Ім’я: ${data.name}${data.company ? ` (${data.company})` : ''}`,
+        `Телефон: ${data.phone}`, `Email: ${data.email}`, `Формат: ${data.format}`,
+        data.qty && `Кількість: ${data.qty}`, data.date && `Дата: ${data.date}`, data.comment && `Коментар: ${data.comment}`,
+      ].filter(Boolean).join('\n');
+
+      const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      const endpoint = form.dataset.endpoint;
+      if (endpoint) {
+        btn.disabled = true; btn.textContent = 'Надсилаємо…';
+        try {
+          const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ type: 'corporate', ...data }) });
+          if (!r.ok) throw new Error(String(r.status));
+        } catch {
+          btn.disabled = false; btn.textContent = 'Надіслати заявку';
+          toast({ title: 'Не вдалося надіслати', text: `Зателефонуйте нам: ${site.corporatePhone.display}` });
+          return;
+        }
+      } else {
+        // Без бекенду — відкриваємо поштовий клієнт із готовим листом
+        doneText.textContent = 'Відкриваємо поштовий клієнт із готовим листом. Якщо він не відкрився — зателефонуйте нам ' + site.corporatePhone.display + '.';
+        location.href = `mailto:${site.email}?subject=${encodeURIComponent('Корпоративна заявка — ' + data.name)}&body=${encodeURIComponent(text)}`;
+      }
+      done.hidden = false;
+      done.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+</script>
+
+<style>
+  .corp-hero { padding: 1rem 0 clamp(2.5rem, 2rem + 3vw, 4.5rem); background: radial-gradient(80% 60% at 85% 20%, var(--accent-soft), transparent 70%); }
+  .corp-hero__grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: center; }
+  .corp-hero__copy { display: grid; gap: 1.1rem; justify-items: start; }
+  .corp-hero__h { font-family: var(--font-display); font-size: var(--fs-4xl); line-height: 1.02; letter-spacing: -0.02em; }
+  .corp-hero__h em { color: var(--accent); }
+  .corp-hero__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .corp-hero__facts { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin-top: 0.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: var(--fs-sm); color: var(--ink-3); }
+  .corp-hero__facts strong { display: block; font-size: var(--fs-lg); color: var(--ink); }
+  .corp-hero__media { position: relative; }
+  .corp-hero__media img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); }
+  .corp-hero__badge { position: absolute; left: -1.5rem; bottom: 2rem; display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 1.1rem; border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-lg); font-size: var(--fs-sm); font-weight: 600; line-height: 1.35; }
+  .corp-hero__badge :global(svg) { color: var(--accent); flex: none; }
+
+  .aud { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-top: 1.75rem; }
+  .aud__i { display: grid; gap: 0.3rem; align-content: start; padding: 1.35rem; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); }
+  .aud__i :global(svg) { color: var(--accent); margin-bottom: 0.5rem; }
+  .aud__i span { font-size: var(--fs-sm); color: var(--ink-3); }
+
+  .formats { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 1.75rem; }
+  .format { display: grid; grid-template-rows: auto 1fr; border-radius: var(--radius-xl); overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
+  .format img { width: 100%; aspect-ratio: 16/8; object-fit: cover; }
+  .format__body { display: grid; gap: 0.75rem; align-content: start; padding: clamp(1.25rem, 1rem + 1vw, 2rem); }
+  .format__tag { display: inline-flex; align-items: center; gap: 0.4rem; justify-self: start; padding: 0.35rem 0.75rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong); font-size: var(--fs-xs); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+  .format h3 { font-family: var(--font-display); font-size: var(--fs-xl); line-height: 1.2; }
+  .format p { color: var(--ink-2); }
+  .ticks { list-style: none; display: grid; gap: 0.45rem; }
+  .ticks li { display: flex; gap: 0.5rem; align-items: center; font-size: var(--fs-sm); font-weight: 600; }
+  .ticks :global(svg) { color: var(--success); flex: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+
+  .sec-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+
+  .adv { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-top: 1.75rem; }
+  .adv__i { display: grid; gap: 0.4rem; align-content: start; padding: 1.25rem; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); }
+  .adv__icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: var(--sage-soft); color: var(--sage); margin-bottom: 0.4rem; }
+  .adv__i p { font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.55; }
+  .flow { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 2.5rem; counter-reset: f; }
+  .flow li { position: relative; display: grid; gap: 0.3rem; padding-top: 1.25rem; border-top: 2px solid var(--ink); }
+  .flow__n { font-family: var(--font-display); font-size: var(--fs-2xl); color: var(--accent); line-height: 1; }
+  .flow p { font-size: var(--fs-sm); color: var(--ink-2); }
+
+  .lead-box { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(2rem, 1rem + 4vw, 4.5rem); align-items: start; }
+  .lead-box__copy { display: grid; gap: 1rem; position: sticky; top: calc(var(--header-h) + 2rem); }
+  .lead-box__copy > p:not(.eyebrow) { color: var(--ink-2); }
+  .lead-box__contacts { list-style: none; display: grid; gap: 0.6rem; }
+  .lead-box__contacts a { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 700; text-decoration: none; }
+  .lead-box__contacts a:hover { color: var(--accent); }
+  .lead-box__contacts :global(svg) { color: var(--accent); }
+  .lead-form { position: relative; display: grid; gap: 1.1rem; padding: clamp(1.25rem, 1rem + 1.5vw, 2.25rem); border-radius: var(--radius-xl); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .lead-form__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .lead-form__set { border: 0; padding: 0; display: grid; gap: 0.5rem; }
+  .chip-check { position: relative; cursor: pointer; }
+  .chip-check input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip-check span { display: inline-flex; padding: 0.55rem 1rem; border-radius: 999px; border: 1.5px solid var(--line-strong); font-weight: 600; font-size: var(--fs-sm); transition: all .2s; }
+  .chip-check input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chip-check input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .lead-form__legal { font-size: var(--fs-xs); color: var(--ink-3); text-align: center; }
+  .lead-form__done { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.6rem; text-align: center; padding: 2rem; background: var(--surface); border-radius: inherit; }
+  .lead-form__done[hidden] { display: none; }
+  .lead-form__done-i { width: 64px; height: 64px; border-radius: 999px; display: grid; place-items: center; background: var(--success-soft); color: var(--success); }
+  .lead-form__done h3 { font-family: var(--font-display); font-size: var(--fs-xl); }
+  .lead-form__done p { color: var(--ink-2); max-width: 36ch; }
+
+  @media (max-width: 1100px) {
+    .aud { grid-template-columns: repeat(3, 1fr); }
+    .adv { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 860px) {
+    .corp-hero__grid, .formats, .lead-box { grid-template-columns: 1fr; }
+    .corp-hero__media { order: -1; }
+    .corp-hero__media img { aspect-ratio: 16/11; }
+    .corp-hero__badge { left: 1rem; bottom: 1rem; }
+    .lead-box__copy { position: static; }
+    .flow { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    .aud, .adv { grid-template-columns: 1fr 1fr; }
+    .lead-form__grid, .flow { grid-template-columns: 1fr; }
+  }
+</style>

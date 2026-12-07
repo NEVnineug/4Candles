@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ProductCard from '../components/ProductCard.astro';
+import ProductRail from '../components/ProductRail.astro';
+import { products } from '../lib/catalog';
+const suggestions = products.filter((p) => p.available && p.labels.includes('hit')).concat(products.filter((p) => p.available)).filter((p, i, a) => a.indexOf(p) === i).slice(0, 10);
+---
+<Base title="Обране" noindex>
+  <div class="container page-hero">
+    <Breadcrumbs items={[{ label: 'Обране' }]} />
+    <div class="fav-head">
+      <div>
+        <h1>Обране</h1>
+        <p class="lead" data-fav-summary>Товари, які ви зберегли, — зберігаються на цьому пристрої.</p>
+      </div>
+      <div class="fav-actions" data-fav-actions hidden>
+        <button class="btn btn--accent" type="button" data-fav-add-all><Icon name="bag" size={18} /> Усі доступні в кошик</button>
+        <button class="btn btn--ghost" type="button" data-fav-clear><Icon name="trash" size={18} /> Очистити</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container section section--tight">
+    <div class="grid-products" data-fav-grid></div>
+    <div class="fav-empty" data-fav-empty hidden>
+      <span class="fav-empty__i"><Icon name="heart" size={36} /></span>
+      <h2 class="h2">Тут поки порожньо</h2>
+      <p>Натискайте <Icon name="heart" size={16} /> на картці товару, щоб зберегти аромати, форми та тару, до яких хочете повернутися.</p>
+      <a class="btn btn--lg" href="/catalog/">Перейти до каталогу <Icon name="arrow-right" /></a>
+    </div>
+  </div>
+
+  <section class="section section--alt">
+    <div class="container">
+      <p class="eyebrow">Може сподобатися</p>
+      <h2 class="h2" style="margin-bottom:1.5rem">Популярне в 4Candles</h2>
+      <ProductRail products={suggestions} label="Популярні товари" />
+    </div>
+  </section>
+
+  <template data-fav-pool>
+    {products.map((p) => <div data-pool-item={p.slug}><ProductCard product={p} /></div>)}
+  </template>
+</Base>
+
+<script>
+  import { favorites, cart, plural, toast } from '../lib/store';
+
+  const grid = document.querySelector<HTMLElement>('[data-fav-grid]')!;
+  const empty = document.querySelector<HTMLElement>('[data-fav-empty]')!;
+  const actions = document.querySelector<HTMLElement>('[data-fav-actions]')!;
+  const summary = document.querySelector<HTMLElement>('[data-fav-summary]')!;
+  const pool = document.querySelector<HTMLTemplateElement>('[data-fav-pool]')!.content;
+  let rendered = '';
+
+  function render() {
+    const list = favorites.list().filter((s) => pool.querySelector(`[data-pool-item="${CSS.escape(s)}"]`));
+    const key = list.join('|');
+    if (key === rendered) return;
+    rendered = key;
+    grid.replaceChildren(
+      ...list.map((s) => {
+        const node = pool.querySelector(`[data-pool-item="${CSS.escape(s)}"]`)!.firstElementChild!.cloneNode(true) as HTMLElement;
+        node.querySelectorAll('[data-fav]').forEach((b) => { b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', 'Видалити з обраного'); });
+        node.querySelectorAll('img[loading="eager"]').forEach((i) => i.setAttribute('loading', 'lazy'));
+        return node;
+      }),
+    );
+    const n = list.length;
+    empty.hidden = n > 0;
+    actions.hidden = n === 0;
+    summary.textContent = n
+      ? `${n} ${plural(n, 'товар', 'товари', 'товарів')} у списку. Список зберігається на цьому пристрої.`
+      : 'Товари, які ви зберегли, — зберігаються на цьому пристрої.';
+  }
+
+  window.addEventListener('fav:change', render);
+  render();
+
+  document.querySelector('[data-fav-add-all]')!.addEventListener('click', () => {
+    let added = 0;
+    grid.querySelectorAll<HTMLElement>('.pcard[data-product]').forEach((card) => {
+      const data = JSON.parse(card.dataset.product || '{}');
+      const idx = Number(card.dataset.selected ?? card.dataset.defaultVariant ?? 0);
+      const v = data.variants?.[idx];
+      if (!v?.available) return;
+      cart.add({ key: `${data.slug}::${idx}`, slug: data.slug, name: data.name, variant: data.variants.length > 1 ? v.label : undefined, price: v.price, image: data.image });
+      added++;
+    });
+    toast(added
+      ? { title: `Додано ${added} ${plural(added, 'товар', 'товари', 'товарів')}`, text: 'Товари, яких немає в наявності, пропущено.', action: { label: 'Кошик →', href: '/cart/' } }
+      : { title: 'Немає доступних товарів', text: 'Усі збережені товари зараз очікуються.' });
+  });
+
+  document.querySelector('[data-fav-clear]')!.addEventListener('click', () => {
+    const prev = favorites.list();
+    prev.forEach((s) => favorites.toggle(s));
+    toast({ title: 'Список очищено', action: { label: 'Відновити', onClick: () => prev.slice().reverse().forEach((s) => !favorites.has(s) && favorites.toggle(s)) } });
+  });
+</script>
+
+<style>
+  .fav-head { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; flex-wrap: wrap; margin-top: 1.25rem; }
+  .fav-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .fav-actions[hidden] { display: none; }
+  .fav-empty { display: grid; justify-items: center; text-align: center; gap: 1rem; padding: clamp(2rem, 1rem + 5vw, 5rem) 1rem; border: 1.5px dashed var(--line-strong); border-radius: var(--radius-xl); }
+  .fav-empty[hidden] { display: none; }
+  .fav-empty__i { width: 80px; height: 80px; display: grid; place-items: center; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .fav-empty p { max-width: 46ch; color: var(--ink-2); }
+  .fav-empty p :global(svg) { vertical-align: -3px; color: var(--accent); }
+</style>

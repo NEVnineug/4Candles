@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import CatalogView from '../../components/CatalogView.astro';
+import { products } from '../../lib/catalog';
+const sorted = [...products].sort((a, b) => a.order - b.order);
+---
+<Base title="Каталог товарів для свічковаріння" description="Повний каталог 4Candles: соєвий віск, аромаолії CandleScience, ґноти, силіконові форми, тара, барвники, аксесуари та набори для створення свічок. Фільтри за категорією, брендом, ціною та наявністю.">
+  <CatalogView
+    title="Каталог"
+    intro="Усе для свічок, дифузорів і гіпсового декору в одному місці. Скористайтеся фільтрами, щоб швидко знайти потрібне."
+    products={sorted}
+    crumbs={[{ label: 'Каталог' }]}
+  />
+</Base>

@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { categories } from '../lib/catalog';
+---
+<Base title="Сторінку не знайдено" noindex>
+  <section class="container nf">
+    <div class="nf__flame" aria-hidden="true">
+      <span>4</span>
+      <svg viewBox="0 0 40 64" width="64" height="104"><path class="f1" d="M20 2C26 14 36 22 36 38a16 16 0 0 1-32 0C4 26 14 20 20 2Z" /><path class="f2" d="M20 24c3 6 8 10 8 17a8 8 0 0 1-16 0c0-6 5-10 8-17Z" /></svg>
+      <span>4</span>
+    </div>
+    <h1>Цю свічку вже задули</h1>
+    <p class="lead">Сторінку переміщено або видалено. Можливо, ви переходили за старим посиланням — пошукайте товар або перейдіть до каталогу.</p>
+    <div class="nf__cta">
+      <button class="btn btn--lg" type="button" data-open-search><Icon name="search" /> Шукати товар</button>
+      <a class="btn btn--lg btn--ghost" href="/catalog/">До каталогу</a>
+    </div>
+    <div class="nf__cats">
+      {categories.slice(0, 8).map((c) => <a class="chip" href={`/catalog/${c.slug}/`}>{c.name}</a>)}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { display: grid; justify-items: center; text-align: center; gap: 1.25rem; padding-block: clamp(3rem, 2rem + 5vw, 7rem); }
+  .nf__flame { display: flex; align-items: flex-end; gap: 0.5rem; font-family: var(--font-display); font-size: clamp(6rem, 4rem + 8vw, 10rem); font-weight: 900; line-height: 0.8; color: var(--ink); }
+  .nf__flame svg { margin-bottom: 0.6rem; }
+  .f1 { fill: var(--flame-2); opacity: 0.35; }
+  .f2 { fill: var(--accent); opacity: 0.35; }
+  .nf h1 { font-family: var(--font-display); font-size: var(--fs-3xl); }
+  .nf .lead { max-width: 52ch; }
+  .nf__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
+  .nf__cats { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; max-width: 720px; margin-top: 1rem; }
+</style>

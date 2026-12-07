@@ -1,0 +1,457 @@
+---
+import ProductCard from './ProductCard.astro';
+import Icon from './Icon.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import type { Product, Category } from '../lib/catalog';
+import { categories, collections, productsWord } from '../lib/catalog';
+
+interface Props {
+  title: string;
+  intro?: string;
+  products: Product[];
+  category?: Category;
+  activeSub?: string;
+  crumbs: { label: string; href?: string }[];
+  image?: string;
+}
+const { title, intro, products, category, activeSub, crumbs, image } = Astro.props;
+
+const brands = new Map<string, number>();
+products.forEach((p) => p.brand && brands.set(p.brand, (brands.get(p.brand) ?? 0) + 1));
+const brandList = [...brands.entries()].sort((a, b) => b[1] - a[1]);
+
+const catCounts = categories
+  .map((c) => ({ c, n: products.filter((p) => p.categories.includes(c.slug)).length }))
+  .filter((x) => x.n > 0);
+const showCatFilter = !category;
+const subs = category && !activeSub ? category.subcategories : [];
+const prices = products.map((p) => p.priceMin);
+const minPrice = Math.floor(Math.min(...prices, 0));
+const maxPrice = Math.ceil(Math.max(...prices, 0));
+const newCount = products.filter((p) => p.labels.includes('new')).length;
+const hitCount = products.filter((p) => p.labels.includes('hit')).length;
+const inStock = products.filter((p) => p.available).length;
+---
+<section class="cat-hero">
+  <div class="container">
+    <Breadcrumbs items={crumbs} />
+    <div class:list={['cat-hero__row', { 'has-image': !!image }]}>
+      <div class="cat-hero__text">
+        <h1 class="cat-hero__title">{title}</h1>
+        {intro && <p class="lead">{intro}</p>}
+        <p class="cat-hero__meta"><strong>{productsWord(products.length)}</strong> · {inStock} в наявності</p>
+      </div>
+      {image && <img class="cat-hero__img" src={image} alt="" width="720" height="800" />}
+    </div>
+
+    {category && category.subcategories.length > 0 && (
+      <nav class="subnav" aria-label="Підкатегорії">
+        <a class="chip" href={`/catalog/${category.slug}/`} aria-current={!activeSub ? 'page' : undefined}>Усі <span class="chip__count">{category.count}</span></a>
+        {category.subcategories.map((s) => (
+          <a class="chip" href={`/catalog/${category.slug}/${s.slug}/`} aria-current={activeSub === s.slug ? 'page' : undefined}>
+            {s.name} <span class="chip__count">{s.count}</span>
+          </a>
+        ))}
+      </nav>
+    )}
+    {!category && (
+      <nav class="subnav" aria-label="Категорії">
+        {[...collections, ...categories].map((c) => (
+          <a class="chip" href={`/catalog/${c.slug}/`}>{c.short} <span class="chip__count">{c.count}</span></a>
+        ))}
+      </nav>
+    )}
+  </div>
+</section>
+
+<section class="container catalog" data-catalog data-page-size="24">
+  <!-- Фільтри -->
+  <aside class="filters" id="filters" aria-label="Фільтри" data-filters>
+    <div class="filters__head">
+      <p class="filters__title">Фільтри</p>
+      <button class="icon-btn filters__close" type="button" aria-label="Закрити фільтри" data-filters-close><Icon name="close" /></button>
+    </div>
+    <div class="filters__body">
+      <div class="fgroup">
+        <label class="field">
+          <span class="field__label">Пошук у розділі</span>
+          <span class="fsearch">
+            <Icon name="search" size={18} />
+            <input class="input" type="search" name="q" placeholder="Назва, аромат, бренд…" data-f="q" autocomplete="off" />
+          </span>
+        </label>
+      </div>
+
+      <div class="fgroup">
+        <p class="fgroup__title">Наявність</p>
+        <label class="switch">
+          <input type="checkbox" data-f="stock" value="1" />
+          <span class="switch__ui" aria-hidden="true"></span>
+          <span>Лише в наявності <span class="muted">({inStock})</span></span>
+        </label>
+      </div>
+
+      {(newCount > 0 || hitCount > 0) && (
+        <div class="fgroup">
+          <p class="fgroup__title">Особливості</p>
+          {newCount > 0 && <label class="check"><input type="checkbox" data-f="label" value="new" /> <span>Новинки <span class="muted">({newCount})</span></span></label>}
+          {hitCount > 0 && <label class="check"><input type="checkbox" data-f="label" value="hit" /> <span>Хіти продажів <span class="muted">({hitCount})</span></span></label>}
+        </div>
+      )}
+
+      {showCatFilter && (
+        <div class="fgroup">
+          <p class="fgroup__title">Категорія</p>
+          {catCounts.map(({ c, n }) => (
+            <label class="check"><input type="checkbox" data-f="cat" value={c.slug} /> <span>{c.name} <span class="muted">({n})</span></span></label>
+          ))}
+        </div>
+      )}
+
+      {subs.length > 0 && (
+        <div class="fgroup">
+          <p class="fgroup__title">Підкатегорія</p>
+          {subs.map((s) => (
+            <label class="check"><input type="checkbox" data-f="sub" value={`${category!.slug}/${s.slug}`} /> <span>{s.name} <span class="muted">({s.count})</span></span></label>
+          ))}
+        </div>
+      )}
+
+      {brandList.length > 1 && (
+        <div class="fgroup">
+          <p class="fgroup__title">Виробник</p>
+          {brandList.map(([b, n]) => (
+            <label class="check"><input type="checkbox" data-f="brand" value={b} /> <span>{b} <span class="muted">({n})</span></span></label>
+          ))}
+        </div>
+      )}
+
+      {maxPrice > minPrice && (
+        <div class="fgroup">
+          <p class="fgroup__title">Ціна, ₴</p>
+          <div class="price-range">
+            <input class="input" type="number" inputmode="numeric" min={minPrice} max={maxPrice} placeholder={`від ${minPrice}`} aria-label="Мінімальна ціна" data-f="min" />
+            <span aria-hidden="true">—</span>
+            <input class="input" type="number" inputmode="numeric" min={minPrice} max={maxPrice} placeholder={`до ${maxPrice}`} aria-label="Максимальна ціна" data-f="max" />
+          </div>
+        </div>
+      )}
+    </div>
+    <div class="filters__foot">
+      <button class="btn btn--ghost btn--sm" type="button" data-reset>Скинути</button>
+      <button class="btn btn--sm filters__apply" type="button" data-filters-close>Показати <span data-count-apply>{products.length}</span></button>
+    </div>
+  </aside>
+
+  <div class="results">
+    <div class="toolbar">
+      <button class="btn btn--ghost btn--sm toolbar__filters" type="button" data-filters-open aria-controls="filters">
+        <Icon name="filter" /> Фільтри <span class="toolbar__badge" data-active-count hidden></span>
+      </button>
+      <p class="toolbar__count" aria-live="polite"><span data-count>{products.length}</span> <span data-count-word>{productsWord(products.length).split(' ')[1]}</span></p>
+      <label class="toolbar__sort">
+        <span class="visually-hidden">Сортування</span>
+        <select class="select" data-f="sort">
+          <option value="popular">Спершу популярні</option>
+          <option value="new">Спершу новинки</option>
+          <option value="cheap">Від дешевих до дорогих</option>
+          <option value="expensive">Від дорогих до дешевих</option>
+          <option value="name">За назвою (А–Я)</option>
+        </select>
+      </label>
+    </div>
+    <div class="active-filters" data-active hidden></div>
+
+    <div class="grid-products" data-grid>
+      {products.map((p, i) => <ProductCard product={p} eager={i < 4} showCategory={!category} />)}
+    </div>
+
+    <div class="empty" data-empty hidden>
+      <div class="empty__icon"><Icon name="search" size={30} /></div>
+      <p class="empty__title">Нічого не знайдено</p>
+      <p class="muted">Спробуйте змінити або скинути фільтри.</p>
+      <button class="btn btn--sm" type="button" data-reset>Скинути фільтри</button>
+    </div>
+
+    <div class="more" data-more-wrap>
+      <p class="more__progress"><span data-shown></span></p>
+      <div class="more__bar" aria-hidden="true"><span data-bar></span></div>
+      <button class="btn btn--ghost" type="button" data-more>Показати ще</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { plural } from '../lib/store';
+
+  const root = document.querySelector<HTMLElement>('[data-catalog]');
+  if (root) {
+    const grid = root.querySelector<HTMLElement>('[data-grid]')!;
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('.pcard'));
+    const pageSize = Number(root.dataset.pageSize) || 24;
+    let limit = pageSize;
+    const panel = root.querySelector<HTMLElement>('[data-filters]')!;
+    const q = (s: string) => root.querySelector<HTMLInputElement>(s);
+    const inputs = Array.from(root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-f]'));
+
+    const norm = (s: string) => s.toLowerCase().replace(/[’'ʼ`"«»“”]/g, '').replace(/ґ/g, 'г').trim();
+
+    function state() {
+      const st = { q: '', sort: 'popular', stock: false, label: [] as string[], cat: [] as string[], sub: [] as string[], brand: [] as string[], min: NaN, max: NaN };
+      inputs.forEach((el) => {
+        const k = el.dataset.f!;
+        if (el instanceof HTMLInputElement && el.type === 'checkbox') {
+          if (!el.checked) return;
+          if (k === 'stock') st.stock = true;
+          else (st as any)[k].push(el.value);
+        } else if (k === 'q') st.q = el.value.trim();
+        else if (k === 'sort') st.sort = el.value;
+        else if (k === 'min' || k === 'max') st[k] = el.value === '' ? NaN : Number(el.value);
+      });
+      return st;
+    }
+
+    function readUrl() {
+      const sp = new URLSearchParams(location.search);
+      inputs.forEach((el) => {
+        const k = el.dataset.f!;
+        if (el instanceof HTMLInputElement && el.type === 'checkbox') {
+          el.checked = k === 'stock' ? sp.get('stock') === '1' : sp.getAll(k).includes(el.value);
+        } else if (sp.has(k)) el.value = sp.get(k)!;
+      });
+    }
+    function writeUrl(st: ReturnType<typeof state>) {
+      const sp = new URLSearchParams();
+      if (st.q) sp.set('q', st.q);
+      if (st.sort !== 'popular') sp.set('sort', st.sort);
+      if (st.stock) sp.set('stock', '1');
+      st.label.forEach((v) => sp.append('label', v));
+      st.cat.forEach((v) => sp.append('cat', v));
+      st.sub.forEach((v) => sp.append('sub', v));
+      st.brand.forEach((v) => sp.append('brand', v));
+      if (!isNaN(st.min)) sp.set('min', String(st.min));
+      if (!isNaN(st.max)) sp.set('max', String(st.max));
+      const s = sp.toString();
+      history.replaceState(null, '', location.pathname + (s ? '?' + s : ''));
+    }
+
+    function apply(resetLimit = true) {
+      if (resetLimit) limit = pageSize;
+      const st = state();
+      const terms = norm(st.q).split(/\s+/).filter(Boolean);
+      const matched = cards.filter((c) => {
+        const d = c.dataset;
+        if (st.stock && d.available !== '1') return false;
+        if (st.label.length && !st.label.some((l) => (d.labels || '').split(' ').includes(l))) return false;
+        if (st.cat.length && !st.cat.some((x) => (d.cats || '').split(' ').includes(x))) return false;
+        if (st.sub.length && !st.sub.some((x) => (d.subs || '').split(' ').includes(x))) return false;
+        if (st.brand.length && !st.brand.includes(d.brand || '')) return false;
+        const price = Number(d.price);
+        if (!isNaN(st.min) && price < st.min) return false;
+        if (!isNaN(st.max) && price > st.max) return false;
+        if (terms.length) {
+          const hay = norm((d.name || '') + ' ' + (d.brand || '') + ' ' + (d.subs || ''));
+          if (!terms.every((t) => hay.includes(t))) return false;
+        }
+        return true;
+      });
+      const by = {
+        popular: (a: HTMLElement, b: HTMLElement) => Number(b.dataset.available) - Number(a.dataset.available) || Number(a.dataset.order) - Number(b.dataset.order),
+        new: (a: HTMLElement, b: HTMLElement) =>
+          Number((b.dataset.labels || '').includes('new')) - Number((a.dataset.labels || '').includes('new')) || Number(b.dataset.available) - Number(a.dataset.available) || Number(a.dataset.order) - Number(b.dataset.order),
+        cheap: (a: HTMLElement, b: HTMLElement) => Number(a.dataset.price) - Number(b.dataset.price),
+        expensive: (a: HTMLElement, b: HTMLElement) => Number(b.dataset.price) - Number(a.dataset.price),
+        name: (a: HTMLElement, b: HTMLElement) => (a.dataset.name || '').localeCompare(b.dataset.name || '', 'uk'),
+      } as const;
+      matched.sort(by[st.sort as keyof typeof by] || by.popular);
+      const set = new Set(matched);
+      cards.forEach((c) => (c.hidden = true));
+      const frag = document.createDocumentFragment();
+      matched.forEach((c, i) => {
+        c.hidden = i >= limit;
+        frag.appendChild(c);
+      });
+      cards.filter((c) => !set.has(c)).forEach((c) => frag.appendChild(c));
+      grid.appendChild(frag);
+
+      const n = matched.length;
+      root!.querySelectorAll('[data-count]').forEach((el) => (el.textContent = String(n)));
+      root!.querySelectorAll('[data-count-apply]').forEach((el) => (el.textContent = String(n)));
+      root!.querySelector('[data-count-word]')!.textContent = plural(n, 'товар', 'товари', 'товарів');
+      root!.querySelector<HTMLElement>('[data-empty]')!.hidden = n > 0;
+      const shown = Math.min(limit, n);
+      const moreWrap = root!.querySelector<HTMLElement>('[data-more-wrap]')!;
+      moreWrap.hidden = n <= limit;
+      root!.querySelector('[data-shown]')!.textContent = `Показано ${shown} з ${n}`;
+      root!.querySelector<HTMLElement>('[data-bar]')!.style.width = `${(shown / Math.max(n, 1)) * 100}%`;
+
+      renderActive(st);
+      writeUrl(st);
+    }
+
+    function renderActive(st: ReturnType<typeof state>) {
+      const box = root!.querySelector<HTMLElement>('[data-active]')!;
+      const chips: { label: string; clear: () => void }[] = [];
+      const labelOf = (k: string, v: string) => root!.querySelector(`[data-f="${k}"][value="${CSS.escape(v)}"]`)?.closest('label')?.querySelector('span')?.firstChild?.textContent?.trim() || v;
+      if (st.q) chips.push({ label: `«${st.q}»`, clear: () => (q('[data-f="q"]')!.value = '') });
+      if (st.stock) chips.push({ label: 'В наявності', clear: () => (q('[data-f="stock"]')!.checked = false) });
+      (['label', 'cat', 'sub', 'brand'] as const).forEach((k) =>
+        st[k].forEach((v) => chips.push({ label: labelOf(k, v), clear: () => (q(`[data-f="${k}"][value="${CSS.escape(v)}"]`)!.checked = false) })),
+      );
+      if (!isNaN(st.min) || !isNaN(st.max))
+        chips.push({
+          label: `${isNaN(st.min) ? '' : 'від ' + st.min} ${isNaN(st.max) ? '' : 'до ' + st.max} ₴`.trim(),
+          clear: () => {
+            q('[data-f="min"]')!.value = '';
+            q('[data-f="max"]')!.value = '';
+          },
+        });
+      box.hidden = chips.length === 0;
+      box.innerHTML = '';
+      chips.forEach((c) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip chip--x';
+        b.innerHTML = `<span></span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+        b.firstElementChild!.textContent = c.label;
+        b.setAttribute('aria-label', `Прибрати фільтр: ${c.label}`);
+        b.addEventListener('click', () => {
+          c.clear();
+          apply();
+        });
+        box.appendChild(b);
+      });
+      if (chips.length > 1) {
+        const r = document.createElement('button');
+        r.type = 'button';
+        r.className = 'active-filters__reset';
+        r.textContent = 'Скинути все';
+        r.addEventListener('click', reset);
+        box.appendChild(r);
+      }
+      const badge = root!.querySelector<HTMLElement>('[data-active-count]')!;
+      const cnt = chips.filter((c) => !c.label.startsWith('«')).length;
+      badge.hidden = cnt === 0;
+      badge.textContent = String(cnt);
+    }
+
+    function reset() {
+      inputs.forEach((el) => {
+        if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = false;
+        else if (el.dataset.f === 'sort') el.value = 'popular';
+        else el.value = '';
+      });
+      apply();
+    }
+
+    let t: number | undefined;
+    inputs.forEach((el) =>
+      el.addEventListener(el.dataset.f === 'q' || el.dataset.f === 'min' || el.dataset.f === 'max' ? 'input' : 'change', () => {
+        clearTimeout(t);
+        t = window.setTimeout(() => apply(), el.dataset.f === 'q' ? 180 : 250);
+      }),
+    );
+    root.querySelectorAll('[data-reset]').forEach((b) => b.addEventListener('click', reset));
+    root.querySelector('[data-more]')!.addEventListener('click', () => {
+      limit += pageSize;
+      apply(false);
+    });
+
+    // мобільна панель
+    const open = () => {
+      panel.classList.add('is-open');
+      document.body.classList.add('is-locked');
+      document.querySelector('[data-scrim]')?.classList.add('is-open', 'for-filters');
+    };
+    const close = () => {
+      panel.classList.remove('is-open');
+      document.body.classList.remove('is-locked');
+      document.querySelector('[data-scrim]')?.classList.remove('is-open', 'for-filters');
+    };
+    root.querySelector('[data-filters-open]')!.addEventListener('click', open);
+    root.querySelectorAll('[data-filters-close]').forEach((b) => b.addEventListener('click', close));
+    document.querySelector('[data-scrim]')?.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).classList.contains('for-filters')) close();
+    });
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && panel.classList.contains('is-open') && close());
+
+    readUrl();
+    apply();
+  }
+</script>
+
+<style>
+  .cat-hero { padding-block: clamp(1.25rem, 1rem + 1.5vw, 2.25rem) 0; }
+  .cat-hero__row { display: grid; gap: 2rem; align-items: center; margin-top: 1.25rem; }
+  .cat-hero__row.has-image { grid-template-columns: 1fr 260px; }
+  .cat-hero__text { display: grid; gap: 0.85rem; max-width: 760px; }
+  .cat-hero__title { font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 600; letter-spacing: -0.015em; }
+  .cat-hero__meta { font-size: var(--fs-sm); color: var(--ink-3); }
+  .cat-hero__meta strong { color: var(--ink); }
+  .cat-hero__img { width: 260px; height: 190px; object-fit: cover; border-radius: var(--radius-lg); transform: rotate(2deg); box-shadow: var(--shadow); }
+  @media (max-width: 760px) { .cat-hero__row.has-image { grid-template-columns: 1fr; } .cat-hero__img { display: none; } }
+  .subnav { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; margin-top: 1.5rem; padding-bottom: 0.25rem; mask-image: linear-gradient(90deg, #000 92%, transparent); }
+  .subnav::-webkit-scrollbar { display: none; }
+  .subnav .chip { flex: none; }
+
+  .catalog { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: clamp(1.5rem, 1rem + 2vw, 3rem); padding-top: clamp(1.5rem, 1rem + 1.5vw, 2.5rem); align-items: start; }
+  .filters { position: sticky; top: calc(var(--header-h) + 1rem); max-height: calc(100vh - var(--header-h) - 2rem); display: flex; flex-direction: column; }
+  .filters__head, .filters__foot { display: none; }
+  .filters__body { overflow-y: auto; padding-right: 0.5rem; scrollbar-width: thin; }
+  .fgroup { padding-block: 1.1rem; border-bottom: 1px solid var(--line); display: grid; gap: 0.6rem; }
+  .fgroup:first-child { padding-top: 0; }
+  .fgroup__title { font-weight: 800; font-size: var(--fs-sm); letter-spacing: 0.02em; margin-bottom: 0.15rem; }
+  .fsearch { position: relative; display: block; }
+  .fsearch :global(svg) { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+  .fsearch .input { padding-left: 2.6rem; min-height: 46px; }
+  .price-range { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.5rem; align-items: center; }
+  .price-range .input { min-height: 44px; padding: 0.5rem 0.75rem; }
+  .switch { display: flex; align-items: center; gap: 0.7rem; cursor: pointer; font-size: var(--fs-sm); }
+  .switch input { position: absolute; opacity: 0; pointer-events: none; }
+  .switch__ui { flex: none; width: 40px; height: 24px; border-radius: 999px; background: var(--surface-3); position: relative; transition: background-color 0.2s; }
+  .switch__ui::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 999px; background: #fff; box-shadow: var(--shadow-sm); transition: transform 0.25s var(--ease); }
+  .switch input:checked + .switch__ui { background: var(--ink); }
+  .switch input:checked + .switch__ui::after { transform: translateX(16px); }
+  .switch input:focus-visible + .switch__ui { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .toolbar { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+  .toolbar__filters { display: none; }
+  .toolbar__badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; line-height: 20px; }
+  .toolbar__count { font-size: var(--fs-sm); color: var(--ink-3); }
+  .toolbar__count span:first-child { color: var(--ink); font-weight: 800; }
+  .toolbar__sort { margin-left: auto; }
+  .toolbar__sort .select { min-height: 42px; padding-block: 0.4rem; border-radius: 999px; font-size: var(--fs-sm); font-weight: 600; width: auto; }
+  .active-filters { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-bottom: 1.25rem; }
+  :global(.chip--x) { background: var(--surface-2); border-color: transparent; min-height: 34px; padding: 0.3rem 0.75rem; gap: 0.4rem; }
+  :global(.chip--x:hover) { border-color: var(--ink); }
+  :global(.active-filters__reset) { font-size: var(--fs-sm); font-weight: 700; text-decoration: underline; color: var(--ink-3); margin-left: 0.25rem; }
+  :global(.active-filters__reset:hover) { color: var(--ink); }
+
+  .empty { display: grid; justify-items: center; text-align: center; gap: 0.6rem; padding: 4rem 1rem; }
+  .empty__icon { width: 72px; height: 72px; border-radius: 999px; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-3); }
+  .empty__title { font-family: var(--font-display); font-size: 1.5rem; }
+  .more { display: grid; justify-items: center; gap: 0.75rem; margin-top: 3rem; }
+  .more__progress { font-size: var(--fs-sm); color: var(--ink-3); }
+  .more__bar { width: 200px; height: 3px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+  .more__bar span { display: block; height: 100%; background: var(--ink); transition: width 0.4s var(--ease); }
+
+  @media (max-width: 1023px) {
+    .catalog { grid-template-columns: minmax(0, 1fr); }
+    .toolbar__filters { display: inline-flex; }
+    .filters {
+      position: fixed; z-index: 320; inset: 0 auto 0 0; top: 0; width: min(380px, 92vw); max-height: none; background: var(--bg);
+      box-shadow: var(--shadow-lg); transform: translateX(-100%); visibility: hidden; transition: transform 0.35s var(--ease), visibility 0.35s;
+    }
+    .filters.is-open { transform: none; visibility: visible; }
+    .filters__head { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0.75rem 0.75rem 1.25rem; border-bottom: 1px solid var(--line); }
+    .filters__title { font-family: var(--font-display); font-size: 1.4rem; }
+    .filters__body { flex: 1; padding: 1.25rem; }
+    .filters__foot { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem; padding: 1rem 1.25rem calc(1rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); }
+  }
+  @media (max-width: 560px) {
+    .toolbar { flex-wrap: wrap; gap: 0.5rem; }
+    .toolbar__count { order: 3; width: 100%; }
+    .toolbar__sort { flex: 1; }
+    .toolbar__sort .select { width: 100%; }
+  }
+</style>

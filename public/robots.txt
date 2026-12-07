@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /cart/
+Disallow: /favorites/
+
+Sitemap: https://4candles.in.ua/sitemap.xml

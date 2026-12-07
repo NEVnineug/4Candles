@@ -1,0 +1,293 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site, mainNav, buyerNav } from '../data/site';
+import { categories, collections, products, formatPrice } from '../lib/catalog';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const starter = products.find((p) => /starter kit/i.test(p.name));
+---
+<div class="topbar">
+  <div class="container topbar__inner">
+    <p class="topbar__msg"><Icon name="truck" size={16} /> <span class="topbar__long">Відправляємо замовлення</span><span class="topbar__short">Відправка</span> <strong>щодня</strong></p>
+    <p class="topbar__msg hide-sm"><Icon name="pin" size={16} /> Самовивіз: {site.address.full}</p>
+    <div class="topbar__right">
+      <a href={site.phone.href} class="topbar__link"><Icon name="phone" size={15} /> {site.phone.display}</a>
+      <span class="topbar__sep hide-md" aria-hidden="true"></span>
+      <span class="topbar__link hide-md"><Icon name="clock" size={15} /> {site.schedule[0].short} {site.schedule[0].hours.replace(/\s/g, '')}, {site.schedule[1].short} {site.schedule[1].hours.replace(/\s/g, '')}</span>
+      <a href={site.instagram.href} class="topbar__link hide-md" target="_blank" rel="noopener"><Icon name="instagram" size={15} /> Instagram</a>
+    </div>
+  </div>
+</div>
+
+<header class="header" data-header>
+  <div class="container header__inner">
+    <button class="icon-btn header__burger" type="button" aria-label="Відкрити меню" aria-controls="mobile-menu" aria-expanded="false" data-open-menu>
+      <Icon name="menu" />
+    </button>
+
+    <a href="/" class="header__logo" aria-label="4Candles — на головну"><Logo /></a>
+
+    <nav class="nav" aria-label="Головне меню">
+      <ul class="nav__list">
+        {mainNav.map((item) => (
+          <li>
+            {item.mega ? (
+              <button class="nav__link nav__link--mega" type="button" aria-expanded="false" aria-controls="mega" data-mega-toggle aria-current={isActive('/catalog/') && !isActive('/catalog/podarunky/') ? 'page' : undefined}>
+                <Icon name="grid" size={18} /> {item.label} <Icon name="chevron-down" size={16} class="nav__chev" />
+              </button>
+            ) : (
+              <a class="nav__link" href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header__actions">
+      <button class="search-pill" type="button" data-open-search aria-label="Пошук товарів">
+        <Icon name="search" size={19} />
+        <span class="search-pill__text">Пошук товарів</span>
+        <kbd class="search-pill__kbd">/</kbd>
+      </button>
+      <a class="icon-btn" href="/favorites/" aria-label="Обране">
+        <Icon name="heart" />
+        <span class="count" data-fav-count></span>
+      </a>
+      <button class="icon-btn" type="button" aria-label="Кошик" data-open-cart aria-controls="cart-drawer">
+        <Icon name="bag" />
+        <span class="count" data-cart-count></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Мега-меню каталогу -->
+  <div class="mega" id="mega" data-mega hidden>
+    <div class="container mega__inner">
+      <div class="mega__grid">
+        {categories.map((c) => (
+          <div class="mega__col">
+            <a class="mega__cat" href={`/catalog/${c.slug}/`}>
+              <img src={c.image} alt="" width="56" height="56" loading="lazy" decoding="async" />
+              <span>
+                <strong>{c.name}</strong>
+                <small>{c.count} товарів</small>
+              </span>
+            </a>
+            {c.subcategories.length > 0 && (
+              <ul class="mega__subs">
+                {c.subcategories.map((s) => (
+                  <li><a href={`/catalog/${c.slug}/${s.slug}/`}>{s.name}</a></li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+      </div>
+      <aside class="mega__aside">
+        {collections.map((c) => (
+          <a class="mega__promo" href={`/catalog/${c.slug}/`}>
+            <img src={c.image} alt="" loading="lazy" decoding="async" />
+            <span class="mega__promo-text">
+              <span class="eyebrow">Колекція</span>
+              <strong>{c.name}</strong>
+              <span class="link-arrow">Дивитись <Icon name="arrow-right" /></span>
+            </span>
+          </a>
+        ))}
+        {starter && (
+          <a class="mega__starter" href={`/product/${starter.slug}/`}>
+            <span class="eyebrow">Для старту</span>
+            <strong>Starter kit + практичний гайд</strong>
+            <span class="muted small">Все, щоб зробити першу свічку · {formatPrice(starter.priceMin)}</span>
+          </a>
+        )}
+        <a class="btn btn--block" href="/catalog/">Весь каталог <Icon name="arrow-right" /></a>
+      </aside>
+    </div>
+  </div>
+</header>
+
+<!-- Мобільне меню -->
+<aside class="drawer drawer--left mobile-menu" id="mobile-menu" aria-label="Меню" data-drawer="menu" aria-hidden="true">
+  <div class="drawer__head">
+    <Logo size="sm" />
+    <button class="icon-btn" type="button" aria-label="Закрити меню" data-close-drawer><Icon name="close" /></button>
+  </div>
+  <div class="drawer__body">
+    <button class="mobile-menu__search" type="button" data-open-search><Icon name="search" size={20} /> Пошук серед товарів…</button>
+    <p class="mobile-menu__label">Каталог</p>
+    <ul class="mobile-menu__cats">
+      {[...collections, ...categories].map((c) => (
+        <li>
+          {c.subcategories.length > 0 ? (
+            <details>
+              <summary>
+                <img src={c.image} alt="" width="40" height="40" loading="lazy" />
+                <span>{c.name}</span>
+                <Icon name="chevron-down" size={18} />
+              </summary>
+              <ul>
+                <li><a href={`/catalog/${c.slug}/`}>Усі товари розділу <span class="muted">{c.count}</span></a></li>
+                {c.subcategories.map((s) => <li><a href={`/catalog/${c.slug}/${s.slug}/`}>{s.name}</a></li>)}
+              </ul>
+            </details>
+          ) : (
+            <a href={`/catalog/${c.slug}/`} class="mobile-menu__cat">
+              <img src={c.image} alt="" width="40" height="40" loading="lazy" />
+              <span>{c.name}</span>
+              <span class="muted small">{c.count}</span>
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+    <p class="mobile-menu__label">Інформація</p>
+    <ul class="mobile-menu__links">
+      <li><a href="/academy/"><Icon name="book" size={20} /> Академія свічковаріння</a></li>
+      <li><a href="/corporate/"><Icon name="building" size={20} /> Корпоративні рішення</a></li>
+      {buyerNav.map((l) => <li><a href={l.href}><Icon name="chevron-right" size={18} /> {l.label}</a></li>)}
+    </ul>
+  </div>
+  <div class="drawer__foot mobile-menu__foot">
+    <a href={site.phone.href} class="btn btn--ghost btn--block"><Icon name="phone" /> {site.phone.display}</a>
+    <div class="mobile-menu__social">
+      <a href={site.instagram.href} target="_blank" rel="noopener" class="icon-btn" aria-label="Instagram"><Icon name="instagram" /></a>
+      <a href={site.viber.href} class="icon-btn" aria-label="Viber"><Icon name="viber" /></a>
+      <a href={`mailto:${site.email}`} class="icon-btn" aria-label="Email"><Icon name="mail" /></a>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .topbar { background: var(--ink); color: #e9e2d8; font-size: 0.8125rem; }
+  .topbar__inner { display: flex; align-items: center; gap: 1.5rem; min-height: 38px; }
+  .topbar__msg { display: inline-flex; align-items: center; gap: 0.45rem; white-space: nowrap; }
+  .topbar__msg strong { color: var(--flame-1); font-weight: 700; }
+  .topbar :global(svg) { opacity: 0.75; flex: none; }
+  .topbar__right { margin-left: auto; display: flex; align-items: center; gap: 1.25rem; }
+  .topbar__link { display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none; color: inherit; white-space: nowrap; }
+  a.topbar__link:hover { color: #fff; }
+  .topbar__short { display: none; }
+  @media (max-width: 480px) { .topbar__long { display: none; } .topbar__short { display: inline; } .topbar__inner { font-size: 0.75rem; } }
+  .topbar__sep { width: 1px; height: 14px; background: rgb(255 255 255 / 0.2); }
+  @media (max-width: 1100px) { .hide-md { display: none !important; } }
+  @media (max-width: 760px) {
+    .hide-sm { display: none !important; }
+    .topbar__inner { justify-content: space-between; gap: 0.75rem; }
+    .topbar__right { margin-left: 0; }
+  }
+
+  .header {
+    position: sticky; top: 0; z-index: 200;
+    background: rgb(251 248 243 / 0.88);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .header.is-scrolled { border-bottom-color: var(--line); box-shadow: 0 8px 24px -20px rgb(26 23 20 / 0.4); }
+  .header__inner { display: flex; align-items: center; gap: 1.25rem; height: var(--header-h); }
+  .header__logo { text-decoration: none; flex: none; margin-top: -6px; }
+  .header__burger { display: none; margin-left: -10px; }
+
+  .nav { flex: 1; min-width: 0; }
+  .nav__list { display: flex; align-items: center; gap: 0.15rem; list-style: none; }
+  .nav__link {
+    display: inline-flex; align-items: center; gap: 0.4rem; height: 42px; padding: 0 0.85rem; border-radius: 999px;
+    font-weight: 600; font-size: 0.9375rem; text-decoration: none; color: var(--ink-2); white-space: nowrap;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .nav__link:hover { color: var(--ink); background: var(--surface-2); }
+  .nav__link[aria-current='page'] { color: var(--ink); }
+  .nav__link[aria-current='page']:not(.nav__link--mega)::after { content: ''; width: 5px; height: 5px; border-radius: 99px; background: var(--accent); margin-left: 0.15rem; }
+  .nav__link--mega { background: var(--ink); color: #fff; padding: 0 1rem 0 0.9rem; margin-right: 0.5rem; }
+  .nav__link--mega:hover, .nav__link--mega[aria-expanded='true'] { background: #2f2a25; color: #fff; }
+  .nav__link--mega :global(.nav__chev) { transition: transform 0.25s var(--ease); }
+  .nav__link--mega[aria-expanded='true'] :global(.nav__chev) { transform: rotate(180deg); }
+
+  .header__actions { display: flex; align-items: center; gap: 0.25rem; margin-left: auto; }
+  .search-pill {
+    display: inline-flex; align-items: center; gap: 0.6rem; height: 44px; width: 220px; padding: 0 0.6rem 0 1rem; margin-right: 0.35rem;
+    border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink-3); font-size: var(--fs-sm);
+    transition: border-color 0.2s;
+  }
+  .search-pill:hover { border-color: var(--ink); color: var(--ink-2); }
+  .search-pill__text { flex: 1; text-align: left; }
+  .search-pill__kbd { font: 600 0.75rem var(--font-body); border: 1px solid var(--line-strong); border-radius: 6px; padding: 0.1rem 0.45rem; color: var(--ink-3); }
+
+  @media (max-width: 1280px) {
+    .search-pill { width: 44px; padding: 0; justify-content: center; border-color: transparent; background: none; color: var(--ink); }
+    .search-pill:hover { background: var(--surface-2); border-color: transparent; }
+    .search-pill__text, .search-pill__kbd { display: none; }
+  }
+  @media (max-width: 1100px) {
+    .nav__link { padding: 0 0.6rem; font-size: 0.875rem; }
+  }
+  @media (max-width: 980px) {
+    :root { --header-h: 62px; }
+    .nav { display: none; }
+    .header__burger { display: inline-grid; }
+    .header__logo { margin-inline: auto; position: absolute; left: 50%; transform: translateX(-50%); }
+    .header__inner { position: relative; gap: 0; }
+    .header__logo :global(.logo) { --logo-size: 1.45rem; }
+  }
+  @media (max-width: 520px) {
+    /* На вузьких екранах логотип біля бургера, щоб не налазив на іконки */
+    .header__logo { position: static; transform: none; margin: -6px 0 0 0.25rem; }
+  }
+
+  /* Mega menu */
+  .mega {
+    position: absolute; left: 0; right: 0; top: 100%;
+    background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    box-shadow: 0 30px 60px -30px rgb(26 23 20 / 0.35);
+    max-height: calc(100vh - var(--header-h) - 40px); overflow-y: auto;
+    animation: mega-in 0.28s var(--ease);
+  }
+  @keyframes mega-in { from { opacity: 0; transform: translateY(-8px); } }
+  .mega__inner { display: grid; grid-template-columns: 1fr 300px; gap: 2.5rem; padding-block: 2rem 2.25rem; }
+  .mega__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem 1.75rem; align-content: start; }
+  .mega__cat { display: flex; align-items: center; gap: 0.8rem; text-decoration: none; }
+  .mega__cat img { width: 52px; height: 52px; border-radius: 14px; object-fit: cover; flex: none; transition: transform 0.3s var(--ease); }
+  .mega__cat:hover img { transform: scale(1.06) rotate(-2deg); }
+  .mega__cat span { display: grid; line-height: 1.25; }
+  .mega__cat strong { font-weight: 700; font-size: 0.9375rem; }
+  .mega__cat:hover strong { color: var(--accent); }
+  .mega__cat small { color: var(--ink-3); font-size: var(--fs-xs); }
+  .mega__subs { list-style: none; margin: 0.6rem 0 0 calc(52px + 0.8rem); display: grid; gap: 0.15rem; }
+  .mega__subs a { font-size: var(--fs-sm); color: var(--ink-2); text-decoration: none; }
+  .mega__subs a:hover { color: var(--ink); text-decoration: underline; }
+  .mega__aside { display: grid; gap: 1rem; align-content: start; }
+  .mega__promo { position: relative; display: block; border-radius: var(--radius-lg); overflow: hidden; aspect-ratio: 4 / 3; text-decoration: none; color: #fff; }
+  .mega__promo img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
+  .mega__promo:hover img { transform: scale(1.05); }
+  .mega__promo-text { position: absolute; inset: auto 0 0 0; padding: 1rem 1.1rem; display: grid; gap: 0.2rem; background: linear-gradient(transparent, rgb(26 23 20 / 0.8)); }
+  .mega__promo-text .eyebrow { color: var(--flame-1); }
+  .mega__promo-text strong { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; }
+  .mega__promo-text .link-arrow { color: #fff; font-size: var(--fs-sm); }
+  .mega__starter { display: grid; gap: 0.25rem; padding: 1rem 1.1rem; border-radius: var(--radius); background: var(--accent-soft); text-decoration: none; }
+  .mega__starter strong { font-size: 1rem; }
+  .mega__starter:hover strong { color: var(--accent); }
+  @media (max-width: 1200px) { .mega__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  /* Mobile menu */
+  .mobile-menu__search { display: flex; align-items: center; gap: 0.65rem; width: calc(100% - 2rem); margin: 1rem; padding: 0.85rem 1rem; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink-3); text-align: left; }
+  .mobile-menu__label { padding: 1rem 1.5rem 0.4rem; font-size: var(--fs-xs); letter-spacing: 0.14em; text-transform: uppercase; font-weight: 800; color: var(--ink-3); }
+  .mobile-menu__cats, .mobile-menu__links { list-style: none; padding: 0 0.75rem; }
+  .mobile-menu__cats summary, .mobile-menu__cat { display: flex; align-items: center; gap: 0.85rem; padding: 0.55rem 0.75rem; border-radius: var(--radius); cursor: pointer; list-style: none; font-weight: 700; text-decoration: none; }
+  .mobile-menu__cats summary::-webkit-details-marker { display: none; }
+  .mobile-menu__cats summary span, .mobile-menu__cat span:first-of-type { flex: 1; }
+  .mobile-menu__cats summary :global(svg) { transition: transform 0.25s; color: var(--ink-3); }
+  .mobile-menu__cats details[open] summary :global(svg) { transform: rotate(180deg); }
+  .mobile-menu__cats summary:hover, .mobile-menu__cat:hover { background: var(--surface-2); }
+  .mobile-menu__cats img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; }
+  .mobile-menu__cats details ul { list-style: none; margin: 0.1rem 0 0.6rem calc(40px + 1.6rem); display: grid; border-left: 1.5px solid var(--line); }
+  .mobile-menu__cats details a { display: flex; justify-content: space-between; padding: 0.45rem 0.85rem; text-decoration: none; color: var(--ink-2); font-size: 0.9375rem; }
+  .mobile-menu__links a { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.75rem; border-radius: var(--radius); text-decoration: none; font-weight: 600; }
+  .mobile-menu__links a:hover { background: var(--surface-2); }
+  .mobile-menu__links :global(svg) { color: var(--ink-3); }
+  .mobile-menu__foot { display: grid; gap: 0.75rem; }
+  .mobile-menu__social { display: flex; justify-content: center; gap: 0.5rem; }
+</style>

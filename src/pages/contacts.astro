@@ -1,0 +1,93 @@
+---
+import InfoPage from '../layouts/InfoPage.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+---
+<InfoPage
+  title="Контакти"
+  eyebrow="Зв’язатися з нами"
+  lead="Відповідаємо в робочий час протягом години. Найшвидше — у Direct в Instagram або у Viber."
+  description={`Контакти 4Candles: телефон ${site.phone.display}, ${site.email}, Instagram ${site.instagram.handle}. Самовивіз — ${site.address.full}.`}
+>
+  <div class="contact-grid">
+    <a class="c-card c-card--main" href={site.phone.href}>
+      <span class="c-card__i"><Icon name="phone" /></span>
+      <span class="c-card__label">Контактний телефон</span>
+      <strong>{site.phone.display}</strong>
+      <span class="c-card__hint">Натисніть, щоб зателефонувати</span>
+    </a>
+    <a class="c-card" href={site.instagram.href} target="_blank" rel="noopener">
+      <span class="c-card__i"><Icon name="instagram" /></span>
+      <span class="c-card__label">Instagram</span>
+      <strong>{site.instagram.handle}</strong>
+      <span class="c-card__hint">Новинки, відгуки, замовлення в Direct</span>
+    </a>
+    <a class="c-card" href={site.viber.href}>
+      <span class="c-card__i"><Icon name="viber" /></span>
+      <span class="c-card__label">Viber</span>
+      <strong>{site.viber.display}</strong>
+      <span class="c-card__hint">Консультації та статус замовлення</span>
+    </a>
+    <a class="c-card" href={`mailto:${site.email}`}>
+      <span class="c-card__i"><Icon name="mail" /></span>
+      <span class="c-card__label">Електронна пошта</span>
+      <strong class="c-card__email">{site.email}</strong>
+      <span class="c-card__hint">Для документів і співпраці</span>
+    </a>
+  </div>
+
+  <section class="pickup" aria-labelledby="pickup-h">
+    <div class="pickup__info">
+      <p class="eyebrow">Точка самовивозу</p>
+      <h2 id="pickup-h" class="pickup__h">{site.address.full}</h2>
+      <ul class="schedule">
+        {site.schedule.map((s) => <li><span><Icon name="clock" size={16} /> {s.days}</span><strong>{s.hours}</strong></li>)}
+      </ul>
+      <p class="pickup__note">Будь ласка, оформіть замовлення заздалегідь і дочекайтеся підтвердження, що воно зібране.</p>
+      <div class="pickup__cta">
+        <a class="btn" href={site.address.mapUrl} target="_blank" rel="noopener"><Icon name="pin" size={18} /> Прокласти маршрут</a>
+        <a class="btn btn--ghost" href="/delivery/">Доставка і оплата</a>
+      </div>
+    </div>
+    <div class="pickup__map">
+      <iframe title={`Карта: ${site.address.full}`} src={site.address.embedUrl} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </section>
+
+  <section class="biz">
+    <div>
+      <strong>Корпоративні замовлення та співпраця</strong>
+      <p>Бокси для подарунків і майстер-класів, брендування, оплата за рахунком.</p>
+    </div>
+    <a class="btn btn--accent" href="/corporate/">Для бізнесу <Icon name="arrow-right" size={18} /></a>
+  </section>
+</InfoPage>
+
+<style>
+  .contact-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+  .c-card { display: grid; gap: 0.2rem; padding: 1.35rem; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); text-decoration: none; transition: border-color .2s, transform .25s var(--ease), box-shadow .25s; }
+  .c-card:hover { border-color: var(--ink); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .c-card__i { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 0.6rem; }
+  .c-card__label { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .08em; font-weight: 800; color: var(--ink-3); }
+  .c-card strong { font-size: var(--fs-lg); }
+  .c-card__email { word-break: break-all; font-size: var(--fs-md) !important; }
+  .c-card__hint { font-size: var(--fs-sm); color: var(--ink-3); }
+  .c-card--main { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .c-card--main .c-card__i { background: rgba(255,255,255,.1); color: var(--flame-1); }
+  .c-card--main .c-card__label, .c-card--main .c-card__hint { color: rgba(255,255,255,.6); }
+  .pickup { display: grid; grid-template-columns: 1fr 1.1fr; gap: 1.5rem; margin-top: 2.5rem; padding: 1.5rem; border-radius: var(--radius-xl); background: var(--surface); border: 1px solid var(--line); }
+  .pickup__info { display: grid; gap: 1rem; align-content: start; }
+  .pickup__h { font-family: var(--font-display); font-size: var(--fs-2xl); line-height: 1.2; }
+  .schedule { list-style: none; display: grid; gap: 0.4rem; }
+  .schedule li { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 0.4rem; border-bottom: 1px dashed var(--line); font-size: var(--fs-sm); }
+  .schedule span { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--ink-2); }
+  .pickup__note { font-size: var(--fs-sm); color: var(--ink-3); }
+  .pickup__cta { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .pickup__map { border-radius: var(--radius-lg); overflow: hidden; min-height: 320px; background: var(--surface-2); }
+  .pickup__map iframe { width: 100%; height: 100%; min-height: 320px; border: 0; display: block; filter: grayscale(.35) contrast(1.05); }
+  .biz { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; padding: 1.25rem 1.5rem; border-radius: var(--radius-lg); background: var(--accent-soft); }
+  .biz p { font-size: var(--fs-sm); color: var(--ink-2); }
+  @media (max-width: 760px) {
+    .contact-grid, .pickup { grid-template-columns: 1fr; }
+  }
+</style>

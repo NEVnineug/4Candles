@@ -1,0 +1,74 @@
+---
+import Icon from './Icon.astro';
+import { categories } from '../lib/catalog';
+const popular = ['Golden Wax', 'Аромаолія', 'Ґніт дерев\'яний', 'Силіконова форма', 'Гіпс', 'Бокс', 'Барвник', 'Кашпо'];
+---
+<div class="search" id="search" role="dialog" aria-modal="true" aria-label="Пошук товарів" data-search hidden>
+  <div class="search__panel">
+    <div class="search__bar">
+      <Icon name="search" size={22} />
+      <input
+        class="search__input"
+        type="search"
+        placeholder="Віск, аромат, ґніт, форма…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Пошук"
+        aria-controls="search-results"
+        data-search-input
+      />
+      <button class="search__close" type="button" data-search-close>Esc</button>
+    </div>
+    <div class="search__body">
+      <div data-search-idle>
+        <p class="search__label">Часто шукають</p>
+        <div class="search__chips">
+          {popular.map((q) => <button class="chip" type="button" data-search-suggest={q}>{q}</button>)}
+        </div>
+        <p class="search__label">Категорії</p>
+        <div class="search__cats">
+          {categories.map((c) => (
+            <a href={`/catalog/${c.slug}/`} class="search__cat">
+              <img src={c.image} alt="" width="36" height="36" loading="lazy" />
+              <span>{c.name}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results hidden></ul>
+      <p class="search__empty" data-search-empty hidden></p>
+      <a class="search__all" href="/catalog/" data-search-all hidden>Показати всі результати <Icon name="arrow-right" size={18} /></a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .search { position: fixed; inset: 0; z-index: 350; display: grid; justify-items: center; align-items: start; padding: 10vh 1rem 1rem; background: rgb(26 23 20 / 0.45); backdrop-filter: blur(4px); animation: fade 0.2s ease; }
+  @keyframes fade { from { opacity: 0; } }
+  .search__panel { width: min(720px, 100%); max-height: 78vh; display: flex; flex-direction: column; background: var(--bg); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden; animation: pop 0.28s var(--ease); }
+  @keyframes pop { from { opacity: 0; transform: translateY(-10px) scale(0.98); } }
+  .search__bar { display: flex; align-items: center; gap: 0.85rem; padding: 0 1rem 0 1.35rem; border-bottom: 1px solid var(--line); color: var(--ink-3); }
+  .search__input { flex: 1; height: 64px; border: 0; background: transparent; font-size: 1.125rem; color: var(--ink); outline: none; }
+  .search__input::-webkit-search-cancel-button { display: none; }
+  .search__close { font-size: var(--fs-xs); font-weight: 700; border: 1px solid var(--line-strong); border-radius: 6px; padding: 0.25rem 0.5rem; color: var(--ink-3); }
+  .search__body { overflow-y: auto; padding: 1rem 1.35rem 1.5rem; }
+  .search__label { font-size: var(--fs-xs); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 800; color: var(--ink-3); margin: 0.5rem 0 0.75rem; }
+  .search__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+  .search__cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.25rem; }
+  .search__cat { display: flex; align-items: center; gap: 0.7rem; padding: 0.45rem; border-radius: 12px; text-decoration: none; font-weight: 600; font-size: var(--fs-sm); }
+  .search__cat:hover { background: var(--surface-2); }
+  .search__cat img { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; }
+  .search__results { list-style: none; display: grid; gap: 0.15rem; }
+  :global(.search-hit) { display: grid; grid-template-columns: 56px 1fr auto; gap: 0.9rem; align-items: center; padding: 0.5rem; border-radius: 12px; text-decoration: none; }
+  :global(.search-hit:hover), :global(.search-hit[aria-selected='true']) { background: var(--surface-2); }
+  :global(.search-hit img) { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: var(--surface-2); }
+  :global(.search-hit__name) { font-weight: 700; font-size: 0.9375rem; line-height: 1.3; }
+  :global(.search-hit__name mark) { background: var(--accent-soft); color: inherit; border-radius: 3px; padding: 0 1px; }
+  :global(.search-hit__cat) { font-size: var(--fs-xs); color: var(--ink-3); }
+  :global(.search-hit__price) { font-weight: 800; white-space: nowrap; font-size: var(--fs-sm); }
+  :global(.search-hit__price.is-oos) { color: var(--ink-3); font-weight: 600; }
+  .search__empty { padding: 2rem 0; text-align: center; color: var(--ink-3); }
+  .search__all { display: flex; justify-content: center; align-items: center; gap: 0.4rem; margin-top: 0.75rem; padding: 0.85rem; border-radius: 12px; background: var(--surface-2); font-weight: 700; text-decoration: none; }
+  .search__all:hover { background: var(--surface-3); }
+  @media (max-width: 600px) { .search { padding: 0; } .search__panel { max-height: 100vh; height: 100%; border-radius: 0; } }
+</style>

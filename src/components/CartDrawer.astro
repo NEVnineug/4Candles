@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+---
+<aside class="drawer cart-drawer" id="cart-drawer" aria-label="Кошик" data-drawer="cart" aria-hidden="true">
+  <div class="drawer__head">
+    <p class="drawer__title">Кошик <span class="cart-drawer__count" data-cart-drawer-count></span></p>
+    <button class="icon-btn" type="button" aria-label="Закрити кошик" data-close-drawer><Icon name="close" /></button>
+  </div>
+  <div class="drawer__body">
+    <ul class="cart-lines" data-cart-lines></ul>
+    <div class="cart-empty" data-cart-empty hidden>
+      <div class="cart-empty__icon"><Icon name="bag" size={34} /></div>
+      <p class="cart-empty__title">Кошик поки порожній</p>
+      <p class="muted">Почніть із воску та аромаолій — або оберіть готовий набір для першої свічки.</p>
+      <div class="cart-empty__links">
+        <a class="chip" href="/catalog/visk/">Віск</a>
+        <a class="chip" href="/catalog/aromaolii/">Аромаолії</a>
+        <a class="chip" href="/catalog/gnoty/">Ґноти</a>
+        <a class="chip" href="/catalog/podarunky/">Набори</a>
+      </div>
+    </div>
+  </div>
+  <div class="drawer__foot" data-cart-foot hidden>
+    <div class="cart-total">
+      <span>Разом</span>
+      <strong data-cart-total>0 ₴</strong>
+    </div>
+    <p class="muted small cart-note"><Icon name="truck" size={16} /> Доставка — за тарифами перевізника. Відправимо протягом 24 год після оплати.</p>
+    <a class="btn btn--lg btn--block" href="/cart/">Оформити замовлення <Icon name="arrow-right" /></a>
+    <button class="btn btn--ghost btn--block btn--sm cart-continue" type="button" data-close-drawer>Продовжити покупки</button>
+  </div>
+</aside>
+
+<style>
+  .cart-drawer__count { font-family: var(--font-body); font-size: 1rem; color: var(--ink-3); font-weight: 600; }
+  .cart-lines { list-style: none; padding: 0.5rem 1.5rem; }
+  :global(.cart-line) { display: grid; grid-template-columns: 76px 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  :global(.cart-line__img) { width: 76px; height: 76px; border-radius: 12px; object-fit: cover; background: var(--surface-2); }
+  :global(.cart-line__name) { font-weight: 700; font-size: 0.9375rem; line-height: 1.35; text-decoration: none; display: block; }
+  :global(.cart-line__name:hover) { color: var(--accent); }
+  :global(.cart-line__variant) { font-size: var(--fs-sm); color: var(--ink-3); margin-top: 0.15rem; }
+  :global(.cart-line__row) { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.7rem; }
+  :global(.cart-line__price) { font-weight: 800; white-space: nowrap; }
+  :global(.cart-line__remove) { font-size: var(--fs-xs); color: var(--ink-3); text-decoration: underline; margin-top: 0.4rem; }
+  :global(.cart-line__remove:hover) { color: var(--danger); }
+  .cart-empty { display: grid; justify-items: center; text-align: center; gap: 0.75rem; padding: 3.5rem 2rem; }
+  .cart-empty__icon { width: 84px; height: 84px; border-radius: 999px; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-3); margin-bottom: 0.5rem; }
+  .cart-empty__title { font-family: var(--font-display); font-size: 1.5rem; }
+  .cart-empty__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.75rem; }
+  .cart-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.125rem; font-weight: 700; }
+  .cart-total strong { font-size: 1.5rem; }
+  .cart-note { display: flex; gap: 0.5rem; margin: 0.5rem 0 1rem; line-height: 1.45; }
+  .cart-note :global(svg) { flex: none; margin-top: 2px; }
+  .cart-continue { margin-top: 0.5rem; }
+</style>

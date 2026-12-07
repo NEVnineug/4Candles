@@ -1,0 +1,469 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ProductRail from '../../components/ProductRail.astro';
+import { products, getCategory, related, productsIn, formatPrice, parseQuantity, type Product } from '../../lib/catalog';
+import { site } from '../../data/site';
+
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { slug: p.slug }, props: { product: p } }));
+}
+const { product: p } = Astro.props as { product: Product };
+const cat = getCategory(p.category)!;
+const subSlug = p.subcategories.find((s) => s.startsWith(p.category + '/'))?.split('/')[1];
+const sub = subSlug ? cat.subcategories.find((s) => s.slug === subSlug) : undefined;
+
+const defaultIndex = Math.max(0, p.variants.findIndex((v) => v.available));
+const multi = p.variants.length > 1;
+
+// Ціна за одиницю (за 100 г / 100 мл) — допомагає порівняти фасування
+const qty = p.variants.map((v) => parseQuantity(v.label));
+const unitPrices = p.variants.map((v, i) => (qty[i] ? (v.price / qty[i]!.amount) * 100 : null));
+const showUnit = multi && unitPrices.every((u) => u !== null) && new Set(qty.map((x) => x!.base)).size === 1;
+const base = showUnit ? qty[0]!.base : '';
+const firstUnit = showUnit ? unitPrices[0]! : 0;
+const variantsData = p.variants.map((v, i) => ({
+  ...v,
+  unit: showUnit ? unitPrices[i] : null,
+  save: showUnit && unitPrices[i]! < firstUnit ? Math.round((1 - unitPrices[i]! / firstUnit) * 100) : 0,
+}));
+
+// Часто купують разом
+const complements: Record<string, string[]> = {
+  aromaolii: ['visk', 'gnoty', 'tara'],
+  visk: ['gnoty', 'aromaolii', 'tara'],
+  gnoty: ['visk', 'tara', 'aksesuary'],
+  tara: ['visk', 'gnoty', 'aromaolii'],
+  formy: ['visk', 'barvnyky', 'gnoty'],
+  barvnyky: ['visk', 'formy'],
+  'dlya-kashpo': ['formy', 'dlya-kashpo'],
+  'dlya-dyfuzoriv': ['dlya-dyfuzoriv', 'aromaolii'],
+  aksesuary: ['visk', 'gnoty'],
+  podarunky: ['podarunky', 'aromaolii'],
+  'dlya-myla': ['aromaolii', 'barvnyky'],
+};
+const together = (complements[p.category] ?? ['visk'])
+  .flatMap((c) => productsIn(c).filter((x) => x.available && x.slug !== p.slug).slice(0, 3))
+  .filter((x, i, arr) => arr.findIndex((y) => y.slug === x.slug) === i)
+  .slice(0, 8);
+const similar = related(p, 10);
+
+const helper =
+  p.category === 'aromaolii' || p.category === 'visk'
+    ? { href: '/academy/kalkulyator-vosku/', icon: 'calculator' as const, text: 'Скільки воску й аромаолії потрібно? Порахуйте в калькуляторі' }
+    : p.category === 'gnoty'
+      ? { href: '/academy/pidbir-gnota/', icon: 'ruler' as const, text: 'Не впевнені з розміром? Підберіть ґніт за діаметром тари' }
+      : p.category === 'dlya-kashpo' || p.subcategories.includes('formy/formi-dlya-kashpo')
+        ? { href: '/academy/hipsove-kashpo/', icon: 'book' as const, text: 'Покрокова інструкція: гіпсове кашпо своїми руками' }
+        : null;
+
+const cardImage = p.images[0]?.sm ?? '';
+const ld = {
+  '@context': 'https://schema.org/',
+  '@type': 'Product',
+  name: p.name,
+  image: p.images.map((i) => new URL(i.lg, site.url).href),
+  description: p.summary,
+  sku: p.variants[defaultIndex]?.sku,
+  ...(p.brand ? { brand: { '@type': 'Brand', name: p.brand } } : {}),
+  offers: multi
+    ? {
+        '@type': 'AggregateOffer',
+        priceCurrency: 'UAH',
+        lowPrice: p.priceMin,
+        highPrice: p.priceMax,
+        offerCount: p.variants.length,
+        availability: p.available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      }
+    : {
+        '@type': 'Offer',
+        url: new URL(`/product/${p.slug}/`, site.url).href,
+        priceCurrency: 'UAH',
+        price: p.priceMin,
+        availability: p.available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        itemCondition: 'https://schema.org/NewCondition',
+      },
+};
+---
+<Base title={p.name} description={p.summary || `${p.name} — купити в 4Candles. Відправка щодня.`} image={p.images[0]?.lg} type="product" jsonLd={ld}>
+  <div class="container pdp-top">
+    <Breadcrumbs items={[{ label: 'Каталог', href: '/catalog/' }, { label: cat.name, href: `/catalog/${cat.slug}/` }, ...(sub ? [{ label: sub.name, href: `/catalog/${cat.slug}/${sub.slug}/` }] : []), { label: p.name }]} />
+  </div>
+
+  <section class="container pdp" data-pdp data-product={JSON.stringify({ slug: p.slug, name: p.name, image: cardImage, variants: variantsData })} data-default={defaultIndex}>
+    <!-- Галерея -->
+    <div class="gallery" data-gallery>
+      <div class="gallery__main" data-gallery-track>
+        {p.images.map((img, i) => (
+          <button class="gallery__slide" type="button" data-zoom={i} aria-label={`Збільшити фото ${i + 1}`}>
+            <img src={img.lg} alt={i === 0 ? p.name : `${p.name} — фото ${i + 1}`} width="1000" height="1000" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
+          </button>
+        ))}
+        {p.images.length === 0 && <div class="gallery__empty"><Icon name="flame" size={48} /></div>}
+      </div>
+      {p.images.length > 1 && (
+        <div class="gallery__thumbs" role="tablist" aria-label="Фото товару">
+          {p.images.map((img, i) => (
+            <button class="gallery__thumb" type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-label={`Фото ${i + 1}`} data-thumb={i}>
+              <img src={img.sm} alt="" width="96" height="96" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
+      <div class="gallery__badges">
+        {!p.available && <span class="badge badge--oos">Очікується</span>}
+        {p.labels.includes('hit') && <span class="badge badge--hit">Хіт продажів</span>}
+        {p.labels.includes('new') && <span class="badge badge--new">Новинка</span>}
+      </div>
+    </div>
+
+    <!-- Інформація -->
+    <div class="info">
+      <div class="info__sticky">
+        <p class="info__meta">
+          {p.brand && <a href={`/catalog/${cat.slug}/?brand=${encodeURIComponent(p.brand)}`} class="info__brand">{p.brand}</a>}
+          <span class="muted">Артикул: <span data-sku>{p.variants[defaultIndex]?.sku ?? '—'}</span></span>
+        </p>
+        <h1 class="info__title">{p.name}</h1>
+
+        <div class="info__price-row">
+          <p class="info__price"><span data-price>{formatPrice(p.variants[defaultIndex].price)}</span>{p.unit && !multi && <span class="info__unit"> / {p.unit}</span>}</p>
+          {showUnit && <p class="info__per" data-per>{formatPrice(Math.round(variantsData[defaultIndex].unit! * 100) / 100)} за 100 {base}</p>}
+        </div>
+
+        <p class:list={['stock', p.variants[defaultIndex].available ? 'stock--in' : 'stock--out']} data-stock>
+          <span class="stock__dot"></span>
+          <span data-stock-text>{p.variants[defaultIndex].available ? 'В наявності — відправимо протягом 24 год після оплати' : 'Очікується надходження'}</span>
+        </p>
+
+        {multi && (
+          <fieldset class="variants">
+            <legend class="variants__label">{p.variantLabel ?? 'Варіант'}: <strong data-variant-name>{p.variants[defaultIndex].label}</strong></legend>
+            <div class="variants__list">
+              {variantsData.map((v, i) => (
+                <button type="button" class:list={['variant', { 'is-oos': !v.available }]} data-v={i} aria-pressed={i === defaultIndex ? 'true' : 'false'}>
+                  <span class="variant__label">{v.label}</span>
+                  <span class="variant__price">{formatPrice(v.price)}</span>
+                  {v.save > 0 && <span class="variant__save">−{v.save}%</span>}
+                </button>
+              ))}
+            </div>
+            {showUnit && variantsData.some((v) => v.save > 0) && <p class="variants__hint"><Icon name="info" size={16} /> Більше фасування — вигідніша ціна за грам: «−%» показує економію відносно найменшого.</p>}
+          </fieldset>
+        )}
+
+        <div class="buy" data-buy>
+          <div class="qty" data-qty-wrap>
+            <button type="button" data-step="-1" aria-label="Зменшити кількість"><Icon name="minus" /></button>
+            <input type="number" inputmode="numeric" min="1" max="999" value="1" aria-label="Кількість" data-qty />
+            <button type="button" data-step="1" aria-label="Збільшити кількість"><Icon name="plus" /></button>
+          </div>
+          <button class="btn btn--lg buy__add" type="button" data-add-pdp>
+            <Icon name="bag" /> <span data-add-text>Додати в кошик</span>
+          </button>
+          <button class="buy__fav" type="button" data-fav={p.slug} data-fav-name={p.name} aria-pressed="false" aria-label="Додати в обране"><Icon name="heart" /></button>
+        </div>
+        <a class="btn btn--ghost btn--block ask" href={site.instagram.href} target="_blank" rel="noopener" data-ask hidden>
+          <Icon name="instagram" /> Запитати про надходження
+        </a>
+
+        {helper && (
+          <a class="helper" href={helper.href}>
+            <span class="helper__icon"><Icon name={helper.icon} size={20} /></span>
+            <span>{helper.text}</span>
+            <Icon name="arrow-right" size={18} />
+          </a>
+        )}
+
+        <ul class="perks">
+          <li><Icon name="truck" size={20} /><span><strong>Доставка по Україні</strong> — до відділення, поштомату або кур’єром. Відправка щодня.</span></li>
+          <li><Icon name="store" size={20} /><span><strong>Самовивіз</strong> — {site.address.full}</span></li>
+          <li><Icon name="card" size={20} /><span><strong>Оплата</strong> — карткою онлайн, Apple Pay / Google Pay, на рахунок ФОП або накладений платіж (передоплата від 200 ₴)</span></li>
+          <li><Icon name="return" size={20} /><span><strong>Повернення 14 днів</strong> — для товарів належної якості</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Опис + характеристики -->
+  <section class="container details">
+    <div class="details__desc">
+      <h2 class="details__h">Опис</h2>
+      {p.descriptionHtml ? <div class="prose" set:html={p.descriptionHtml} /> : <p class="muted">Опис для цього товару скоро з’явиться. Маєте питання — напишіть нам в Instagram.</p>}
+    </div>
+    {p.props.length > 0 && (
+      <aside class="details__specs">
+        <h2 class="details__h">Характеристики</h2>
+        <dl class="specs">
+          {p.props.map((x) => (
+            <div><dt>{x.name}</dt><dd>{x.value}</dd></div>
+          ))}
+          {multi && <div><dt>{p.variantLabel ?? 'Варіанти'}</dt><dd>{p.variants.map((v) => v.label).join(', ')}</dd></div>}
+        </dl>
+      </aside>
+    )}
+  </section>
+
+  {together.length > 0 && (
+    <section class="section section--tight">
+      <div class="container">
+        <div class="section-head"><div class="section-head__text"><p class="eyebrow">Для повного набору</p><h2 class="h2">Часто купують разом</h2></div></div>
+        <ProductRail products={together} label="Часто купують разом" />
+      </div>
+    </section>
+  )}
+  {similar.length > 0 && (
+    <section class="section section--tight section--alt">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head__text"><p class="eyebrow">{cat.name}</p><h2 class="h2">Схожі товари</h2></div>
+          <a class="link-arrow" href={`/catalog/${cat.slug}/`}>Весь розділ <Icon name="arrow-right" /></a>
+        </div>
+        <ProductRail products={similar} label="Схожі товари" />
+      </div>
+    </section>
+  )}
+
+  <!-- Мобільна панель покупки -->
+  <div class="sticky-buy" data-sticky-buy aria-hidden="true">
+    <div class="sticky-buy__info">
+      <span class="sticky-buy__name">{p.name}</span>
+      <strong data-sticky-price>{formatPrice(p.variants[defaultIndex].price)}</strong>
+    </div>
+    <button class="btn" type="button" data-add-pdp tabindex="-1"><Icon name="bag" /> У кошик</button>
+  </div>
+
+  <!-- Лайтбокс -->
+  <dialog class="lightbox" data-lightbox aria-label="Перегляд фото">
+    <button class="lightbox__close icon-btn" type="button" data-lb-close aria-label="Закрити"><Icon name="close" /></button>
+    <button class="lightbox__nav lightbox__nav--prev icon-btn" type="button" data-lb-prev aria-label="Попереднє фото"><Icon name="chevron-left" /></button>
+    <img class="lightbox__img" src="" alt="" data-lb-img />
+    <button class="lightbox__nav lightbox__nav--next icon-btn" type="button" data-lb-next aria-label="Наступне фото"><Icon name="chevron-right" /></button>
+    <p class="lightbox__count" data-lb-count></p>
+  </dialog>
+</Base>
+
+<script>
+  import { cart, formatPrice, toast } from '../../lib/store';
+  import { showDrawer } from '../../scripts/ui';
+
+  const root = document.querySelector<HTMLElement>('[data-pdp]');
+  if (root) {
+    type V = { label: string; price: number; available: boolean; sku?: string; unit: number | null; save: number };
+    const data = JSON.parse(root.dataset.product!) as { slug: string; name: string; image: string; variants: V[] };
+    let idx = Number(root.dataset.default) || 0;
+    const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s);
+    const qtyInput = $<HTMLInputElement>('[data-qty]')!;
+
+    function render() {
+      const v = data.variants[idx];
+      document.querySelectorAll('[data-price], [data-sticky-price]').forEach((el) => (el.textContent = formatPrice(v.price)));
+      const per = $('[data-per]');
+      if (per && v.unit) per.textContent = `${formatPrice(Math.round(v.unit * 100) / 100)} за 100 ${per.textContent!.trim().split(' ').pop()}`;
+      const sku = $('[data-sku]');
+      if (sku) sku.textContent = v.sku ?? '—';
+      const name = $('[data-variant-name]');
+      if (name) name.textContent = v.label;
+      document.querySelectorAll<HTMLButtonElement>('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === idx)));
+      const stock = $('[data-stock]')!;
+      stock.classList.toggle('stock--in', v.available);
+      stock.classList.toggle('stock--out', !v.available);
+      $('[data-stock-text]')!.textContent = v.available ? 'В наявності — відправимо протягом 24 год після оплати' : 'Цей варіант очікується';
+      document.querySelectorAll<HTMLButtonElement>('[data-add-pdp]').forEach((b) => (b.disabled = !v.available));
+      $('[data-add-text]')!.textContent = v.available ? 'Додати в кошик' : 'Немає в наявності';
+      $('[data-ask]')!.hidden = v.available;
+    }
+    document.querySelectorAll<HTMLButtonElement>('[data-v]').forEach((b) =>
+      b.addEventListener('click', () => {
+        idx = Number(b.dataset.v);
+        render();
+      }),
+    );
+    document.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
+      b.addEventListener('click', () => {
+        qtyInput.value = String(Math.max(1, Math.min(999, (parseInt(qtyInput.value) || 1) + Number(b.dataset.step))));
+      }),
+    );
+    qtyInput.addEventListener('change', () => (qtyInput.value = String(Math.max(1, Math.min(999, parseInt(qtyInput.value) || 1)))));
+    document.querySelectorAll<HTMLButtonElement>('[data-add-pdp]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const v = data.variants[idx];
+        if (!v.available) return;
+        const n = Math.max(1, parseInt(qtyInput.value) || 1);
+        cart.add(
+          { key: `${data.slug}::${idx}`, slug: data.slug, name: data.name, variant: data.variants.length > 1 ? v.label : undefined, price: v.price, image: data.image },
+          n,
+        );
+        toast({ title: 'Додано в кошик', text: `${data.name}${data.variants.length > 1 ? ' · ' + v.label : ''} × ${n}`, image: data.image, action: { label: 'Кошик →', onClick: () => showDrawer('cart') } });
+        b.classList.add('is-added');
+        setTimeout(() => b.classList.remove('is-added'), 1200);
+      }),
+    );
+    render();
+
+    // Галерея
+    const track = $('[data-gallery-track]')!;
+    const slides = Array.from(track.querySelectorAll<HTMLElement>('.gallery__slide'));
+    const thumbs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-thumb]'));
+    const go = (i: number) => {
+      track.scrollTo({ left: slides[i].offsetLeft - track.offsetLeft, behavior: 'smooth' });
+    };
+    thumbs.forEach((t) => t.addEventListener('click', () => go(Number(t.dataset.thumb))));
+    const io = new IntersectionObserver(
+      (es) =>
+        es.forEach((e) => {
+          if (e.isIntersecting && e.intersectionRatio > 0.6) {
+            const i = slides.indexOf(e.target as HTMLElement);
+            thumbs.forEach((t, j) => t.setAttribute('aria-selected', String(i === j)));
+          }
+        }),
+      { root: track, threshold: [0.6] },
+    );
+    slides.forEach((s) => io.observe(s));
+
+    // Лайтбокс
+    const lb = $<HTMLDialogElement>('[data-lightbox]')!;
+    const lbImg = $<HTMLImageElement>('[data-lb-img]')!;
+    const imgs = slides.map((s) => s.querySelector('img')!);
+    let cur = 0;
+    const show = (i: number) => {
+      cur = (i + imgs.length) % imgs.length;
+      lbImg.src = imgs[cur].currentSrc || imgs[cur].src;
+      lbImg.alt = imgs[cur].alt;
+      $('[data-lb-count]')!.textContent = imgs.length > 1 ? `${cur + 1} / ${imgs.length}` : '';
+    };
+    slides.forEach((s, i) =>
+      s.addEventListener('click', () => {
+        show(i);
+        lb.showModal();
+      }),
+    );
+    $('[data-lb-close]')!.addEventListener('click', () => lb.close());
+    $('[data-lb-prev]')!.addEventListener('click', () => show(cur - 1));
+    $('[data-lb-next]')!.addEventListener('click', () => show(cur + 1));
+    lb.addEventListener('click', (e) => e.target === lb && lb.close());
+    lb.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(cur - 1);
+      if (e.key === 'ArrowRight') show(cur + 1);
+    });
+    if (imgs.length < 2) lb.querySelectorAll<HTMLElement>('.lightbox__nav').forEach((b) => (b.hidden = true));
+
+    // Мобільна sticky-панель
+    const buy = $('[data-buy]')!;
+    const sticky = $('[data-sticky-buy]')!;
+    new IntersectionObserver(([e]) => {
+      const show = !e.isIntersecting && e.boundingClientRect.top < 0;
+      sticky.classList.toggle('is-visible', show);
+      sticky.setAttribute('aria-hidden', String(!show));
+    }).observe(buy);
+  }
+</script>
+
+<style>
+  .pdp-top { padding-top: clamp(1rem, 0.8rem + 1vw, 1.75rem); }
+  .pdp { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(1.5rem, 1rem + 3vw, 4rem); padding-top: 1.25rem; align-items: start; }
+
+  .gallery { position: relative; display: grid; gap: 0.75rem; }
+  .gallery__main { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--radius-xl); background: var(--surface-2); }
+  .gallery__main::-webkit-scrollbar { display: none; }
+  .gallery__slide { scroll-snap-align: start; aspect-ratio: 1; cursor: zoom-in; }
+  .gallery__slide img { width: 100%; height: 100%; object-fit: cover; }
+  .gallery__empty { aspect-ratio: 1; display: grid; place-items: center; color: var(--line-strong); }
+  .gallery__thumbs { display: flex; gap: 0.6rem; overflow-x: auto; scrollbar-width: none; }
+  .gallery__thumb { flex: none; width: 84px; height: 84px; border-radius: 14px; overflow: hidden; border: 2px solid transparent; opacity: 0.65; transition: opacity 0.2s, border-color 0.2s; }
+  .gallery__thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .gallery__thumb[aria-selected='true'] { border-color: var(--ink); opacity: 1; }
+  .gallery__thumb:hover { opacity: 1; }
+  .gallery__badges { position: absolute; top: 1rem; left: 1rem; display: flex; gap: 0.35rem; pointer-events: none; }
+
+  .info__sticky { position: sticky; top: calc(var(--header-h) + 1.25rem); display: grid; gap: 1.15rem; }
+  .info__meta { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: center; font-size: var(--fs-sm); }
+  .info__brand { font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; font-size: var(--fs-xs); color: var(--accent); text-decoration: none; padding: 0.3rem 0.65rem; border-radius: 999px; background: var(--accent-soft); }
+  .info__title { font-family: var(--font-display); font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.6rem); font-weight: 600; line-height: 1.12; letter-spacing: -0.015em; }
+  .info__price-row { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+  .info__price { font-size: clamp(1.75rem, 1.5rem + 0.8vw, 2.2rem); font-weight: 800; letter-spacing: -0.01em; }
+  .info__unit { font-size: 1rem; font-weight: 600; color: var(--ink-3); }
+  .info__per { font-size: var(--fs-sm); color: var(--ink-3); }
+  .stock { display: inline-flex; align-items: center; gap: 0.55rem; font-size: var(--fs-sm); font-weight: 600; }
+  .stock__dot { width: 9px; height: 9px; border-radius: 999px; background: currentColor; box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 18%, transparent); }
+  .stock--in { color: var(--success); }
+  .stock--out { color: var(--ink-3); }
+
+  .variants { border: 0; margin: 0; padding: 0; display: grid; gap: 0.65rem; }
+  .variants__label { padding: 0; font-size: var(--fs-sm); color: var(--ink-2); margin-bottom: 0.6rem; }
+  .variants__label strong { color: var(--ink); }
+  .variants__list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .variant {
+    position: relative; display: grid; gap: 0.05rem; min-width: 84px; padding: 0.55rem 0.95rem; border-radius: 14px; text-align: left;
+    border: 1.5px solid var(--line-strong); background: var(--surface); transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .variant:hover { border-color: var(--ink); }
+  .variant[aria-pressed='true'] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .variant__label { font-weight: 800; font-size: 0.9375rem; }
+  .variant__price { font-size: var(--fs-xs); color: var(--ink-3); font-weight: 600; }
+  .variant__save { position: absolute; top: -9px; right: -6px; padding: 0.05rem 0.4rem; border-radius: 999px; background: var(--success); color: #fff; font-size: 0.6875rem; font-weight: 800; }
+  .variant.is-oos { opacity: 0.55; }
+  .variant.is-oos .variant__label { text-decoration: line-through; }
+  .variants__hint { display: flex; gap: 0.45rem; align-items: flex-start; font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.45; }
+  .variants__hint :global(svg) { flex: none; margin-top: 1px; }
+
+  .buy { display: grid; grid-template-columns: auto 1fr auto; gap: 0.6rem; align-items: center; }
+  .buy .qty { height: 56px; }
+  .buy__add { min-height: 56px; }
+  .buy__add.is-added, .sticky-buy .btn.is-added { --btn-bg: var(--success); --btn-bd: var(--success); }
+  .buy__fav { width: 56px; height: 56px; border-radius: 999px; border: 1.5px solid var(--line-strong); display: grid; place-items: center; background: var(--surface); transition: 0.2s; }
+  .buy__fav:hover { border-color: var(--ink); }
+  .buy__fav[aria-pressed='true'] { color: var(--danger); border-color: var(--danger); }
+  .buy__fav[aria-pressed='true'] :global(svg) { fill: currentColor; }
+  .ask { margin-top: -0.4rem; }
+
+  .helper { display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 1rem; border-radius: var(--radius); background: var(--sage-soft); color: var(--sage); text-decoration: none; font-size: var(--fs-sm); font-weight: 700; }
+  .helper span:nth-child(2) { flex: 1; }
+  .helper__icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #fff; flex: none; }
+  .helper:hover { background: #d8e0d2; }
+
+  .perks { list-style: none; display: grid; gap: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+  .perks li { display: flex; gap: 0.85rem; padding: 0.9rem 1.1rem; font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.45; }
+  .perks li + li { border-top: 1px solid var(--line); }
+  .perks :global(svg) { flex: none; color: var(--accent); margin-top: 1px; }
+  .perks strong { color: var(--ink); }
+
+  .details { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: clamp(2rem, 1rem + 4vw, 5rem); padding-block: clamp(3rem, 2rem + 3vw, 5rem) 1rem; }
+  .details__h { font-family: var(--font-display); font-size: var(--fs-2xl); margin-bottom: 1.25rem; }
+  .specs { display: grid; margin: 0; border-top: 1px solid var(--line); }
+  .specs div { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 1rem; padding: 0.85rem 0; border-bottom: 1px solid var(--line); font-size: 0.9375rem; }
+  .specs dt { color: var(--ink-3); }
+  .specs dd { margin: 0; font-weight: 600; }
+
+  .sticky-buy { display: none; }
+  @media (max-width: 900px) {
+    .pdp { grid-template-columns: minmax(0, 1fr); }
+    .info__sticky { position: static; }
+    .gallery__main { border-radius: var(--radius-lg); margin-inline: calc(50% - 50vw); border-radius: 0; }
+    .details { grid-template-columns: 1fr; }
+    .sticky-buy {
+      position: fixed; z-index: 150; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 1rem;
+      padding: 0.7rem var(--gutter) calc(0.7rem + env(safe-area-inset-bottom)); background: rgb(255 255 255 / 0.94); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line); transform: translateY(110%); transition: transform 0.3s var(--ease);
+    }
+    .sticky-buy.is-visible { transform: none; }
+    .sticky-buy__info { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
+    .sticky-buy__name { font-size: var(--fs-xs); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+  @media (max-width: 420px) {
+    .buy { grid-template-columns: auto 1fr; }
+    .buy__fav { display: none; }
+  }
+
+  .lightbox { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgb(20 17 15 / 0.94); color: #fff; }
+  .lightbox[open] { display: grid; place-items: center; }
+  .lightbox::backdrop { background: transparent; }
+  .lightbox__img { max-width: min(92vw, 1000px); max-height: 86vh; object-fit: contain; border-radius: var(--radius); }
+  .lightbox .icon-btn { color: #fff; background: rgb(255 255 255 / 0.1); position: absolute; }
+  .lightbox .icon-btn:hover { background: rgb(255 255 255 / 0.2); }
+  .lightbox__close { top: 1rem; right: 1rem; }
+  .lightbox__nav--prev { left: 1rem; top: 50%; }
+  .lightbox__nav--next { right: 1rem; top: 50%; }
+  .lightbox__count { position: absolute; bottom: 1.25rem; left: 50%; transform: translateX(-50%); font-size: var(--fs-sm); opacity: 0.75; }
+</style>

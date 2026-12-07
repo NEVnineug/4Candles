@@ -1,0 +1,561 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ProductRail from '../components/ProductRail.astro';
+import { products, categories, collections, getCategory, formatPrice, productsIn } from '../lib/catalog';
+import { site, promises } from '../data/site';
+import { articles } from '../data/academy';
+
+const total = products.length;
+const aromaCount = productsIn('aromaolii').length;
+const starter = products.find((p) => /starter kit/i.test(p.name));
+const hits = products.filter((p) => p.available).slice(0, 12);
+const novelties = products.filter((p) => p.available && p.labels.includes('new')).slice(0, 12);
+const aromas = productsIn('aromaolii').filter((p) => p.available).slice(0, 12);
+const boxes = products.filter((p) => /^(Бокс|Набір для свічковаріння)/.test(p.name) && p.available).slice(0, 4);
+const xmas = collections[0];
+
+// Розмітка «bento» для категорій
+const featured = ['visk', 'aromaolii', 'formy', 'tara', 'gnoty', 'podarunky'];
+const catCards = featured.map((s) => getCategory(s)!).filter(Boolean);
+const restCats = categories.filter((c) => !featured.includes(c.slug));
+
+const steps = [
+  { t: 'Підготуйте місце', d: 'Застеліть поверхню та розкладіть усі матеріали.' },
+  { t: 'Закріпіть ґніт', d: 'Наклейка на дно, тримач — по центру тари.' },
+  { t: 'Розтопіть віск', d: 'Водяна баня до 70–80 °C, аромат — при 65–70 °C.' },
+  { t: 'Залийте', d: 'Повільно, залишивши кілька міліметрів до краю.' },
+  { t: 'Дайте застигнути', d: '12–24 години без переміщень.' },
+  { t: 'Обріжте ґніт', d: 'До 0,3–0,5 см — і свічка готова.' },
+];
+
+const faq = [
+  {
+    q: 'Як оформити замовлення?',
+    a: 'Додайте товари в кошик і оформіть замовлення на сайті — або напишіть нам у Direct в Instagram. Погодження переліку товарів, вартості та доставки в переписці означає згоду з умовами публічної оферти.',
+  },
+  {
+    q: 'Як швидко ви відправляєте?',
+    a: 'Відправляємо замовлення щодня — протягом 24 годин після оплати (у робочі дні). Термін доставки залежить від обраної служби перевезення.',
+  },
+  {
+    q: 'Які способи оплати доступні?',
+    a: 'Онлайн-оплата карткою на сайті (Apple Pay, Google Pay, monopay), оплата на розрахунковий рахунок ФОП (IBAN), на картку ФОП або накладений платіж з передоплатою від 200 грн.',
+  },
+  {
+    q: 'Чи можна забрати замовлення самостійно?',
+    a: `Так, з нашої точки видачі: ${site.address.full}. Графік: ${site.schedule.map((s) => `${s.short} ${s.hours}`).join(', ')}.`,
+  },
+  {
+    q: 'Чи можна повернути товар?',
+    a: 'Так, товар належної якості можна повернути протягом 14 днів, якщо він не використовувався та збережено товарний вигляд і упаковку. Кошти повертаємо протягом 7 банківських днів.',
+  },
+  {
+    q: 'Не знаю, з чого почати. Допоможете?',
+    a: 'Звісно. Почніть з набору Starter kit або боксу «Світло всередині» — там є все необхідне й практичний гайд. А в Академії — інструкції, калькулятор воску і таблиця підбору ґнота.',
+  },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Base jsonLd={faqLd}>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero__inner">
+      <div class="hero__copy">
+        <p class="eyebrow">Український магазин для свічкарів</p>
+        <h1 class="hero__title">Все для свічок — <em>від першої</em> до власного бренду</h1>
+        <p class="lead hero__lead">
+          Соєвий віск, аромаолії CandleScience, ґноти, силіконові форми й тара — перевірені матеріали з реальною наявністю на складі.
+          Відправляємо щодня.
+        </p>
+        <div class="hero__cta">
+          <a class="btn btn--lg" href="/catalog/">Перейти до каталогу <Icon name="arrow-right" /></a>
+          {starter && <a class="btn btn--lg btn--ghost" href={`/product/${starter.slug}/`}><Icon name="sparkles" /> Набір для старту</a>}
+        </div>
+        <dl class="hero__stats">
+          <div><dt>{total}+</dt><dd>товарів у каталозі</dd></div>
+          <div><dt>{aromaCount}</dt><dd>ароматів CandleScience</dd></div>
+          <div><dt>24 год</dt><dd>відправка після оплати</dd></div>
+        </dl>
+      </div>
+
+      <div class="hero__media" aria-hidden="true">
+        <figure class="hero__img hero__img--a"><img src="/images/site/banner1.webp" alt="" width="960" height="960" fetchpriority="high" /></figure>
+        <figure class="hero__img hero__img--b"><img src="/images/site/kashpo.webp" alt="" width="1000" height="1000" /></figure>
+        <figure class="hero__img hero__img--c"><img src="/images/site/aroma.webp" alt="" width="900" height="1000" /></figure>
+        {starter && (
+          <a class="hero__float" href={`/product/${starter.slug}/`} tabindex="-1">
+            <img src={starter.images[0]?.sm} alt="" width="64" height="64" />
+            <span>
+              <small>Starter kit + гайд</small>
+              <strong>{formatPrice(starter.priceMin)}</strong>
+            </span>
+          </a>
+        )}
+        <span class="hero__flame"><Icon name="flame" size={22} /></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROMISES -->
+  <section class="promises" aria-label="Наші переваги">
+    <div class="container promises__grid">
+      {promises.map((p) => (
+        <div class="promise">
+          <span class="promise__icon"><Icon name={p.icon} /></span>
+          <span><strong>{p.title}</strong><small>{p.text}</small></span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text">
+          <p class="eyebrow">Каталог</p>
+          <h2 class="h2">Матеріали для кожного етапу</h2>
+        </div>
+        <a class="link-arrow" href="/catalog/">Усі {total} товари <Icon name="arrow-right" /></a>
+      </div>
+
+      <div class="bento">
+        {catCards.map((c, i) => (
+          <a class:list={['bento__card', `bento__card--${i}`, 'reveal']} href={`/catalog/${c.slug}/`}>
+            <img src={c.image} alt="" loading="lazy" decoding="async" width="720" height="800" />
+            <span class="bento__text">
+              <span class="bento__count">{c.count} товарів</span>
+              <strong>{c.name}</strong>
+              <span class="bento__go" aria-hidden="true"><Icon name="arrow-up-right" size={20} /></span>
+            </span>
+          </a>
+        ))}
+      </div>
+      <div class="cat-chips">
+        {restCats.map((c) => (
+          <a class="cat-chip" href={`/catalog/${c.slug}/`}>
+            <img src={c.image} alt="" width="44" height="44" loading="lazy" />
+            <span><strong>{c.name}</strong><small>{c.count} товарів</small></span>
+            <Icon name="chevron-right" size={18} />
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- BESTSELLERS (tabs) -->
+  <section class="section section--alt">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text">
+          <p class="eyebrow">Обирають найчастіше</p>
+          <h2 class="h2">Популярне зараз</h2>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Підбірки товарів" data-tabs>
+          <button class="chip" role="tab" aria-selected="true" aria-pressed="true" aria-controls="tab-hits" id="t-hits">Хіти</button>
+          <button class="chip" role="tab" aria-selected="false" aria-pressed="false" aria-controls="tab-new" id="t-new" tabindex="-1">Новинки</button>
+          <button class="chip" role="tab" aria-selected="false" aria-pressed="false" aria-controls="tab-aroma" id="t-aroma" tabindex="-1">Аромаолії</button>
+        </div>
+      </div>
+      <div role="tabpanel" id="tab-hits" aria-labelledby="t-hits"><ProductRail products={hits} label="Хіти продажів" /></div>
+      <div role="tabpanel" id="tab-new" aria-labelledby="t-new" hidden><ProductRail products={novelties} label="Новинки" /></div>
+      <div role="tabpanel" id="tab-aroma" aria-labelledby="t-aroma" hidden><ProductRail products={aromas} label="Аромаолії" /></div>
+    </div>
+  </section>
+
+  <!-- SEASONAL -->
+  {xmas && (
+    <section class="section">
+      <div class="container">
+        <div class="season reveal">
+          <div class="season__copy">
+            <p class="eyebrow">Сезонна колекція</p>
+            <h2 class="season__title">Подарунки для тих, хто важливий</h2>
+            <p class="season__lead">Створіть святкову атмосферу для себе та близьких: зимові аромати, новорічні форми, гіпсові кашпо, бокси для творчості й листівки.</p>
+            <div class="season__cta">
+              <a class="btn btn--light btn--lg" href={`/catalog/${xmas.slug}/`}>Новорічна колекція <Icon name="arrow-right" /></a>
+              <span class="season__count">{xmas.count} товарів</span>
+            </div>
+          </div>
+          <div class="season__media" aria-hidden="true">
+            <img class="season__img season__img--a" src="/images/site/christmas.webp" alt="" loading="lazy" width="1000" height="1000" />
+            <img class="season__img season__img--b" src="/images/site/gorlytsi.webp" alt="" loading="lazy" width="900" height="1200" />
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- FIRST CANDLE -->
+  <section class="section section--tight">
+    <div class="container">
+      <div class="learn">
+        <div class="learn__intro">
+          <p class="eyebrow">Академія 4Candles</p>
+          <h2 class="h2">Перша свічка — за 6 простих кроків</h2>
+          <p class="lead">Не потрібне професійне обладнання: віск, ґніт, аромаолія і тара. Ми підготували інструкції та інструменти, щоб усе вийшло з першого разу.</p>
+          <div class="learn__tools">
+            <a class="tool" href="/academy/kalkulyator-vosku/">
+              <span class="tool__icon"><Icon name="calculator" /></span>
+              <span><strong>Калькулятор воску</strong><small>Вага воску й аромаолії за об’ємом тари</small></span>
+              <Icon name="arrow-right" size={18} />
+            </a>
+            <a class="tool" href="/academy/pidbir-gnota/">
+              <span class="tool__icon"><Icon name="ruler" /></span>
+              <span><strong>Підбір ґнота</strong><small>За діаметром вашої тари</small></span>
+              <Icon name="arrow-right" size={18} />
+            </a>
+          </div>
+        </div>
+        <ol class="learn__steps">
+          {steps.map((s, i) => (
+            <li class="reveal" style={`transition-delay:${i * 60}ms`}>
+              <span class="learn__n">{String(i + 1).padStart(2, '0')}</span>
+              <strong>{s.t}</strong>
+              <p>{s.d}</p>
+            </li>
+          ))}
+          <li class="learn__more">
+            <a class="link-arrow" href="/academy/persha-svichka/">Повна інструкція <Icon name="arrow-right" /></a>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOXES -->
+  {boxes.length > 0 && (
+    <section class="section">
+      <div class="container boxes">
+        <div class="boxes__media reveal">
+          <img src="/images/site/gifts.webp" alt="Подарункові бокси 4Candles під ялинкою" loading="lazy" width="900" height="1200" />
+          <span class="boxes__tag"><Icon name="gift" size={18} /> Подарунок-враження</span>
+        </div>
+        <div class="boxes__body">
+          <p class="eyebrow">Набори та бокси</p>
+          <h2 class="h2">Подарунок, який створюють своїми руками</h2>
+          <p class="lead">Бокси «Світло всередині», «Holiday Mood», «Аромат затишку» та Starter kit — усе необхідне в одній коробці плюс практичний гайд зі свічковаріння.</p>
+          <ul class="boxes__list">
+            {boxes.map((b) => (
+              <li>
+                <a href={`/product/${b.slug}/`} class="box-row">
+                  <img src={b.images[0]?.sm} alt="" width="72" height="72" loading="lazy" />
+                  <span class="box-row__name">{b.name}</span>
+                  <span class="box-row__price">{formatPrice(b.priceMin)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a class="btn" href="/catalog/podarunky/">Усі набори та подарунки <Icon name="arrow-right" /></a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- CORPORATE -->
+  <section class="section section--tight">
+    <div class="container">
+      <div class="corp reveal">
+        <div class="corp__copy">
+          <p class="eyebrow">Для бізнесу</p>
+          <h2 class="h2">Корпоративні подарунки та майстер-класи</h2>
+          <p>Бокси для створення свічок та аромадифузорів — подарунок співробітникам, клієнтам і партнерам, або інтерактив на вашому заході. Брендування, підбір аромату, виконання від 3 днів.</p>
+          <ul class="corp__list">
+            <li><Icon name="check" size={18} /> HR-відділам і маркетинг-командам</li>
+            <li><Icon name="check" size={18} /> Івент-агенціям — тімбілдинги, презентації</li>
+            <li><Icon name="check" size={18} /> Безготівковий розрахунок і документи</li>
+          </ul>
+          <a class="btn btn--accent" href="/corporate/">Отримати пропозицію <Icon name="arrow-right" /></a>
+        </div>
+        <div class="corp__media" aria-hidden="true">
+          <img src="/images/site/diffuser.webp" alt="" loading="lazy" width="900" height="1000" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section class="section">
+    <div class="container story">
+      <div class="story__media reveal">
+        <img src="/images/site/candle-linen.webp" alt="Свічка в бурштиновій баночці на лляній тканині" loading="lazy" width="1220" height="471" />
+      </div>
+      <div class="story__body">
+        <p class="eyebrow">Про 4Candles</p>
+        <h2 class="h2">Навіть у найтемніші часи світло має значення</h2>
+        <p class="lead">Ми почали працювати в період повномасштабної війни. Розвиваємо український бізнес і створюємо можливості для майстрів, хендмейд-брендів і тих, хто тільки починає свою справу.</p>
+        <ul class="story__facts">
+          <li><strong>Контроль якості</strong><span>Кожна партія проходить внутрішню перевірку, продукція має сертифікати.</span></li>
+          <li><strong>Чесна наявність</strong><span>Сайт синхронізований зі складом — без «сюрпризів» після замовлення.</span></li>
+          <li><strong>Тестуємо самі</strong><span>Поєднання восків і аромаолій, стабільність кольору, якість ґнотів.</span></li>
+        </ul>
+        <a class="link-arrow" href="/about/">Більше про нас <Icon name="arrow-right" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACADEMY -->
+  <section class="section section--alt">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text">
+          <p class="eyebrow">Академія</p>
+          <h2 class="h2">Корисне для свічкарів</h2>
+        </div>
+        <a class="link-arrow" href="/academy/">Усі матеріали <Icon name="arrow-right" /></a>
+      </div>
+      <div class="articles">
+        {articles.slice(0, 3).map((a) => (
+          <a class="article-card reveal" href={`/academy/${a.slug}/`}>
+            <span class="article-card__img"><img src={a.image} alt="" loading="lazy" width="960" height="960" /></span>
+            <span class="article-card__meta">{a.tag} · {a.minutes} хв</span>
+            <strong class="article-card__title">{a.title}</strong>
+            <span class="article-card__ex">{a.excerpt}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section">
+    <div class="container faq">
+      <div class="faq__head">
+        <p class="eyebrow">Питання та відповіді</p>
+        <h2 class="h2">Часті запитання</h2>
+        <p class="muted">Не знайшли відповідь? Напишіть нам в <a href={site.instagram.href} target="_blank" rel="noopener">Instagram</a> або зателефонуйте: <a href={site.phone.href} class="nowrap">{site.phone.display}</a>.</p>
+      </div>
+      <div class="acc">
+        {faq.map((f, i) => (
+          <details open={i === 0}>
+            <summary>{f.q}</summary>
+            <div class="acc__body"><p>{f.a}</p></div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const tabs = document.querySelector<HTMLElement>('[data-tabs]');
+  if (tabs) {
+    const btns = Array.from(tabs.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const select = (b: HTMLButtonElement) => {
+      btns.forEach((x) => {
+        const on = x === b;
+        x.setAttribute('aria-selected', String(on));
+        x.setAttribute('aria-pressed', String(on));
+        x.tabIndex = on ? 0 : -1;
+        document.getElementById(x.getAttribute('aria-controls')!)!.hidden = !on;
+      });
+    };
+    btns.forEach((b, i) => {
+      b.addEventListener('click', () => select(b));
+      b.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const n = btns[(i + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length];
+        select(n);
+        n.focus();
+      });
+    });
+  }
+</script>
+
+<style>
+  /* HERO */
+  .hero { padding-block: clamp(1.5rem, 1rem + 3vw, 4rem) clamp(2.5rem, 2rem + 3vw, 4.5rem); overflow: hidden; }
+  .hero__inner { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: center; }
+  .hero__title { font-family: var(--font-display); font-size: var(--fs-4xl); font-weight: 600; letter-spacing: -0.025em; line-height: 1.04; margin-top: 1.1rem; }
+  .hero__title em { font-style: italic; font-weight: 500; color: var(--accent); }
+  .hero__lead { margin-top: 1.4rem; max-width: 540px; }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+  .hero__stats { display: flex; gap: clamp(1.25rem, 1rem + 2vw, 3rem); margin: 2.75rem 0 0; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+  .hero__stats div { display: grid; gap: 0.15rem; }
+  .hero__stats dt { font-family: var(--font-display); font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.25rem); font-weight: 600; line-height: 1; }
+  .hero__stats dd { margin: 0; font-size: var(--fs-sm); color: var(--ink-3); }
+
+  .hero__media { position: relative; aspect-ratio: 1 / 1.02; }
+  .hero__img { position: absolute; margin: 0; overflow: hidden; border-radius: var(--radius-xl); box-shadow: var(--shadow); background: var(--surface-2); }
+  .hero__img img { width: 100%; height: 100%; object-fit: cover; }
+  .hero__img--a { inset: 0 18% 14% 0; animation: rise 1s var(--ease) both; }
+  .hero__img--b { width: 44%; aspect-ratio: 1; right: 0; bottom: 0; border: 6px solid var(--bg); animation: rise 1s 0.15s var(--ease) both; }
+  .hero__img--c { width: 30%; aspect-ratio: 0.9; right: 3%; top: 6%; border: 6px solid var(--bg); animation: rise 1s 0.3s var(--ease) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px) scale(0.98); } }
+  .hero__float {
+    position: absolute; left: -4%; bottom: 7%; display: flex; align-items: center; gap: 0.8rem; padding: 0.6rem 1.1rem 0.6rem 0.6rem;
+    border-radius: 999px; background: rgb(255 255 255 / 0.92); backdrop-filter: blur(10px); box-shadow: var(--shadow-lg); text-decoration: none;
+    animation: rise 1s 0.45s var(--ease) both;
+  }
+  .hero__float img { width: 52px; height: 52px; border-radius: 999px; object-fit: cover; }
+  .hero__float span { display: grid; line-height: 1.2; }
+  .hero__float small { font-size: var(--fs-xs); color: var(--ink-3); font-weight: 600; }
+  .hero__float strong { font-size: 1.05rem; }
+  .hero__flame { position: absolute; top: -2%; left: 46%; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 999px; background: var(--ink); color: var(--flame-1); box-shadow: 0 0 0 8px var(--bg); }
+  @media (max-width: 980px) {
+    .hero__inner { grid-template-columns: 1fr; }
+    .hero__media { max-width: 560px; width: 100%; margin-inline: auto; order: -1; aspect-ratio: 1.25; }
+    .hero__img--a { inset: 0 22% 8% 0; }
+    .hero__img--b { width: 40%; }
+    .hero__img--c { width: 26%; }
+    .hero__float { left: 2%; bottom: 0; }
+    .hero__flame { display: none; }
+  }
+  @media (max-width: 560px) {
+    .hero__stats { justify-content: space-between; gap: 0.75rem; }
+    .hero__stats dd { font-size: 0.75rem; }
+    .hero__cta .btn { flex: 1 1 100%; }
+  }
+
+  /* PROMISES */
+  .promises { border-block: 1px solid var(--line); background: var(--surface); }
+  .promises__grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .promise { display: flex; align-items: center; gap: 0.9rem; padding: 1.35rem 1rem; }
+  .promise + .promise { border-left: 1px solid var(--line); }
+  .promise__icon { flex: none; width: 46px; height: 46px; border-radius: 999px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+  .promise span:last-child { display: grid; line-height: 1.35; }
+  .promise strong { font-size: 0.9375rem; }
+  .promise small { color: var(--ink-3); font-size: var(--fs-sm); }
+  @media (max-width: 1100px) {
+    .promises__grid { grid-template-columns: repeat(2, 1fr); }
+    .promise:nth-child(3) { border-left: 0; }
+    .promise:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  }
+  @media (max-width: 560px) {
+    .promises__grid { grid-template-columns: 1fr; }
+    .promise + .promise { border-left: 0; border-top: 1px solid var(--line); }
+    .promise { padding: 1rem 0; }
+  }
+
+  /* BENTO */
+  .bento { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, minmax(220px, 1fr)); gap: clamp(0.75rem, 0.5rem + 1vw, 1.25rem); }
+  .bento__card { position: relative; overflow: hidden; border-radius: var(--radius-lg); background: var(--surface-2); color: #fff; text-decoration: none; isolation: isolate; min-height: 220px; }
+  .bento__card--0 { grid-row: span 2; }
+  .bento__card--1 { grid-column: span 2; }
+  .bento__card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; transition: transform 0.8s var(--ease); }
+  .bento__card:hover img { transform: scale(1.06); }
+  .bento__card::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(26 23 20 / 0) 40%, rgb(26 23 20 / 0.72)); }
+  .bento__text { position: absolute; inset: auto 0 0 0; padding: 1.25rem 1.35rem; display: grid; gap: 0.15rem; }
+  .bento__count { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
+  .bento__text strong { font-family: var(--font-display); font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.9rem); font-weight: 600; line-height: 1.1; padding-right: 3rem; }
+  .bento__go { position: absolute; right: 1.1rem; bottom: 1.2rem; width: 42px; height: 42px; border-radius: 999px; display: grid; place-items: center; background: rgb(255 255 255 / 0.18); backdrop-filter: blur(6px); transition: background-color 0.3s, color 0.3s, transform 0.3s var(--ease); }
+  .bento__card:hover .bento__go { background: #fff; color: var(--ink); transform: rotate(45deg); }
+  @media (max-width: 980px) {
+    .bento { grid-template-columns: repeat(2, 1fr); grid-template-rows: none; grid-auto-rows: 210px; }
+    .bento__card--0 { grid-row: span 2; }
+    .bento__card--1 { grid-column: auto; }
+  }
+  @media (max-width: 560px) { .bento { grid-auto-rows: 170px; } .bento__text { padding: 1rem; } .bento__go { display: none; } .bento__text strong { padding-right: 0; } }
+
+  .cat-chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.75rem; margin-top: 1rem; }
+  .cat-chip { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.9rem 0.6rem 0.6rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); text-decoration: none; transition: border-color 0.2s, transform 0.2s var(--ease); }
+  .cat-chip:hover { border-color: var(--ink); transform: translateY(-2px); }
+  .cat-chip img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; }
+  .cat-chip span { flex: 1; display: grid; line-height: 1.25; min-width: 0; }
+  .cat-chip strong { font-size: 0.875rem; }
+  .cat-chip small { font-size: var(--fs-xs); color: var(--ink-3); }
+  .cat-chip :global(svg) { color: var(--ink-3); flex: none; }
+  @media (max-width: 1100px) { .cat-chips { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 680px) { .cat-chips { grid-template-columns: 1fr 1fr; } }
+
+  .tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+  /* SEASON */
+  .season {
+    position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 2rem; overflow: hidden;
+    padding: clamp(2rem, 1.5rem + 3vw, 4rem); border-radius: var(--radius-xl); color: #f3ece2;
+    background: radial-gradient(90% 120% at 100% 0%, #5a3a1f 0%, #2a1f17 45%, #1a1512 100%);
+  }
+  .season::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 18% 85%, rgb(248 207 122 / 0.16), transparent 40%); pointer-events: none; }
+  .season .eyebrow { color: var(--flame-1); }
+  .season__title { font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 600; margin-top: 1rem; color: #fff; }
+  .season__lead { margin-top: 1rem; font-size: var(--fs-lg); line-height: 1.65; max-width: 480px; color: #d9cfc2; }
+  .season__cta { display: flex; align-items: center; gap: 1.25rem; margin-top: 2rem; flex-wrap: wrap; }
+  .season__count { font-size: var(--fs-sm); color: #b8ab9b; }
+  .season__media { position: relative; height: 100%; min-height: 340px; }
+  .season__img { position: absolute; border-radius: var(--radius-lg); object-fit: cover; box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.6); }
+  .season__img--a { width: 68%; aspect-ratio: 1; right: 0; top: 50%; transform: translateY(-50%) rotate(2deg); }
+  .season__img--b { width: 40%; aspect-ratio: 0.75; left: 4%; bottom: -6%; transform: rotate(-4deg); border: 5px solid #2a1f17; }
+  @media (max-width: 860px) {
+    .season { grid-template-columns: 1fr; }
+    .season__media { min-height: 300px; }
+  }
+
+  /* LEARN */
+  .learn { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: start; }
+  .learn__intro { display: grid; gap: 1rem; position: sticky; top: calc(var(--header-h) + 2rem); }
+  .learn__tools { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+  .tool { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.1rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); text-decoration: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .tool:hover { border-color: var(--ink); box-shadow: var(--shadow); }
+  .tool__icon { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; background: var(--sage-soft); color: var(--sage); }
+  .tool span:not(.tool__icon) { flex: 1; display: grid; line-height: 1.35; }
+  .tool small { color: var(--ink-3); font-size: var(--fs-sm); }
+  .learn__steps { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; counter-reset: s; }
+  .learn__steps li:not(.learn__more) { padding: 1.4rem; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); display: grid; gap: 0.35rem; }
+  .learn__n { font-family: var(--font-display); font-size: 2rem; color: var(--accent); line-height: 1; font-weight: 600; }
+  .learn__steps strong { font-size: 1.0625rem; margin-top: 0.4rem; }
+  .learn__steps p { color: var(--ink-2); font-size: var(--fs-sm); }
+  .learn__more { grid-column: 1 / -1; display: flex; justify-content: flex-end; padding-top: 0.25rem; }
+  @media (max-width: 900px) { .learn { grid-template-columns: 1fr; } .learn__intro { position: static; } }
+  @media (max-width: 480px) { .learn__steps { grid-template-columns: 1fr; } }
+
+  /* BOXES */
+  .boxes { display: grid; grid-template-columns: 0.85fr 1fr; gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: center; }
+  .boxes__media { position: relative; border-radius: var(--radius-xl); overflow: hidden; aspect-ratio: 0.82; }
+  .boxes__media img { width: 100%; height: 100%; object-fit: cover; }
+  .boxes__tag { position: absolute; left: 1rem; top: 1rem; display: inline-flex; gap: 0.45rem; align-items: center; padding: 0.5rem 0.9rem; border-radius: 999px; background: rgb(255 255 255 / 0.9); font-size: var(--fs-sm); font-weight: 700; }
+  .boxes__body { display: grid; gap: 1.1rem; justify-items: start; }
+  .boxes__list { list-style: none; width: 100%; display: grid; gap: 0.5rem; margin: 0.5rem 0; }
+  .box-row { display: grid; grid-template-columns: 64px 1fr auto; gap: 1rem; align-items: center; padding: 0.5rem 1rem 0.5rem 0.5rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); text-decoration: none; transition: border-color 0.2s; }
+  .box-row:hover { border-color: var(--ink); }
+  .box-row img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; }
+  .box-row__name { font-weight: 700; font-size: 0.9375rem; line-height: 1.35; }
+  .box-row__price { font-weight: 800; white-space: nowrap; }
+  @media (max-width: 860px) { .boxes { grid-template-columns: 1fr; } .boxes__media { aspect-ratio: 1.2; } }
+
+  /* CORPORATE */
+  .corp { display: grid; grid-template-columns: 1.3fr 0.7fr; border-radius: var(--radius-xl); overflow: hidden; background: var(--sage-soft); }
+  .corp__copy { padding: clamp(2rem, 1.5rem + 3vw, 3.75rem); display: grid; gap: 1.1rem; justify-items: start; align-content: center; }
+  .corp__copy .eyebrow { color: var(--sage); }
+  .corp__copy > p { color: var(--ink-2); max-width: 560px; }
+  .corp__list { list-style: none; display: grid; gap: 0.5rem; }
+  .corp__list li { display: flex; gap: 0.6rem; align-items: center; font-weight: 600; font-size: 0.9375rem; }
+  .corp__list :global(svg) { color: var(--sage); }
+  .corp__media img { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 760px) { .corp { grid-template-columns: 1fr; } .corp__media { height: 240px; order: -1; } }
+
+  /* STORY */
+  .story { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: center; }
+  .story__media { border-radius: var(--radius-xl); overflow: hidden; aspect-ratio: 1; }
+  .story__media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+  .story__body { display: grid; gap: 1.1rem; justify-items: start; }
+  .story__facts { list-style: none; display: grid; gap: 0.9rem; margin: 0.5rem 0; }
+  .story__facts li { display: grid; gap: 0.15rem; padding-left: 1.1rem; border-left: 2px solid var(--accent); }
+  .story__facts span { color: var(--ink-2); font-size: 0.9375rem; }
+  @media (max-width: 860px) { .story { grid-template-columns: 1fr; } .story__media { aspect-ratio: 16 / 10; } }
+
+  /* ARTICLES */
+  .articles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  :global(.article-card) { display: grid; gap: 0.55rem; align-content: start; text-decoration: none; }
+  :global(.article-card__img) { display: block; aspect-ratio: 4 / 3; border-radius: var(--radius-lg); overflow: hidden; background: var(--surface-3); margin-bottom: 0.5rem; }
+  :global(.article-card__img img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s var(--ease); }
+  :global(.article-card:hover .article-card__img img) { transform: scale(1.05); }
+  :global(.article-card__meta) { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  :global(.article-card__title) { font-family: var(--font-display); font-size: 1.4rem; font-weight: 600; line-height: 1.2; }
+  :global(.article-card:hover .article-card__title) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  :global(.article-card__ex) { color: var(--ink-2); font-size: var(--fs-sm); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  @media (max-width: 900px) { .articles { grid-template-columns: 1fr 1fr; } .articles > :nth-child(3) { display: none; } }
+  @media (max-width: 600px) { .articles { grid-template-columns: 1fr; } .articles > :nth-child(3) { display: grid; } }
+
+  /* FAQ */
+  .faq { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: start; }
+  .faq__head { display: grid; gap: 1rem; }
+  .faq__head a { color: var(--accent); }
+  @media (max-width: 860px) { .faq { grid-template-columns: 1fr; } }
+</style>

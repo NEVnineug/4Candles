@@ -1,0 +1,274 @@
+[
+ {
+  "slug": "visk",
+  "name": "Віск",
+  "short": "Віск",
+  "oldUrl": "/magazin/shop/visk/",
+  "image": "/images/cat/visk.webp",
+  "icon": "flame",
+  "intro": "Соєві воски Golden Wax, KeraSoy, Cargill NatureWax, а також пальмовий, гелевий віск і парафін — для контейнерних, формових і масажних свічок. Фасування від 500 г до цілого ящика.",
+  "subcategories": [],
+  "count": 9
+ },
+ {
+  "slug": "aromaolii",
+  "name": "Аромаолії CandleScience",
+  "short": "Аромаолії",
+  "oldUrl": "/magazin/shop/aromaolii-candlescience/",
+  "image": "/images/cat/aromaolii.webp",
+  "icon": "droplet",
+  "intro": "Оригінальні аромаолії CandleScience (США) — сертифіковані для свічок, дифузорів і рум-спреїв. Фасування 10, 30 і 100 г, щоб спробувати кілька ароматів без зайвих витрат.",
+  "subcategories": [
+   {
+    "slug": "dlya-rum-spreiv",
+    "name": "Для рум-спреїв",
+    "oldUrl": "/magazin/shop/aromaolii-candlescience/dlya-rum-spreiv/",
+    "count": 56
+   },
+   {
+    "slug": "dlya-difuzoriv",
+    "name": "Для дифузорів",
+    "oldUrl": "/magazin/shop/aromaolii-candlescience/dlya-difuzoriv-2103213618/",
+    "count": 25
+   },
+   {
+    "slug": "novorichni",
+    "name": "Новорічні",
+    "oldUrl": "/magazin/shop/aromaolii-candlescience/novorichni/",
+    "count": 19
+   },
+   {
+    "slug": "kvitkovi-aromati",
+    "name": "Квіткові",
+    "oldUrl": "/magazin/shop/aromaolii-candlescience/kvitkovi-aromati/",
+    "count": 15
+   },
+   {
+    "slug": "cholovichi",
+    "name": "Чоловічі",
+    "oldUrl": "/magazin/shop/aromaolii-candlescience/cholovichi/",
+    "count": 14
+   },
+   {
+    "slug": "osinni",
+    "name": "Осінні",
+    "oldUrl": "/magazin/shop/aromaolii-candlescience/osinni/",
+    "count": 14
+   },
+   {
+    "slug": "blending-elements",
+    "name": "Blending Elements",
+    "oldUrl": "/magazin/shop/aromaolii-candlescience/blending-elements/",
+    "count": 2
+   }
+  ],
+  "count": 72
+ },
+ {
+  "slug": "gnoty",
+  "name": "Ґноти та тримачі",
+  "short": "Ґноти",
+  "oldUrl": "/magazin/shop/gnoti-i-trimachi-gnotiv/",
+  "image": "/images/cat/gnoty.webp",
+  "icon": "wick",
+  "intro": "Бавовняні ґноти CandleScience Stabilo та LX, дерев’яні ґноти Makesy з потріскуванням, тримачі та наклейки. Не впевнені з розміром — скористайтеся таблицею підбору.",
+  "subcategories": [
+   {
+    "slug": "bavovnyani-gnoti",
+    "name": "Бавовняні ґноти",
+    "oldUrl": "/magazin/shop/gnoti-i-trimachi-gnotiv/bavovnyani-gnoti/",
+    "count": 20
+   },
+   {
+    "slug": "derevyani-gnoti",
+    "name": "Дерев’яні ґноти",
+    "oldUrl": "/magazin/shop/gnoti-i-trimachi-gnotiv/derevyani-gnoti/",
+    "count": 13
+   }
+  ],
+  "count": 31
+ },
+ {
+  "slug": "formy",
+  "name": "Силіконові форми",
+  "short": "Форми",
+  "oldUrl": "/magazin/shop/silikonovi-formi/",
+  "image": "/images/cat/formy.webp",
+  "icon": "sparkles",
+  "intro": "Силіконові форми для формових свічок, аромасаше та гіпсових кашпо — від класичних «бульбашок» до сезонних новорічних і великодніх дизайнів.",
+  "subcategories": [
+   {
+    "slug": "formi-dlya-svichok",
+    "name": "Форми для свічок",
+    "oldUrl": "/magazin/shop/silikonovi-formi/formi-dlya-svichok/",
+    "count": 50
+   },
+   {
+    "slug": "formi-dlya-kashpo",
+    "name": "Форми для кашпо",
+    "oldUrl": "/magazin/shop/silikonovi-formi/formi-dlya-kashpo/",
+    "count": 7
+   }
+  ],
+  "count": 58
+ },
+ {
+  "slug": "tara",
+  "name": "Тара для свічок",
+  "short": "Тара",
+  "oldUrl": "/magazin/shop/tara-dlya-svichok/",
+  "image": "/images/cat/tara.webp",
+  "icon": "package",
+  "intro": "Скляні та металеві баночки з кришками, гіпсові кашпо ручної роботи — тара для контейнерних свічок, що виглядає естетично і на полиці, і в подарунку.",
+  "subcategories": [
+   {
+    "slug": "kashpo",
+    "name": "Гіпсові кашпо",
+    "oldUrl": "/magazin/shop/tara-dlya-svichok/kashpo/",
+    "count": 30
+   }
+  ],
+  "count": 49
+ },
+ {
+  "slug": "aksesuary",
+  "name": "Аксесуари",
+  "short": "Аксесуари",
+  "oldUrl": "/magazin/shop/aksesuari/",
+  "image": "/images/cat/aksesuary.webp",
+  "icon": "star",
+  "intro": "Ємності й водяні бані для воску, ваги, термометри, тримери, дзвіночки для гасіння, шимери, акрилові літери та декор — інструменти, що роблять процес зручним.",
+  "subcategories": [
+   {
+    "slug": "instrumenti",
+    "name": "Інструменти",
+    "oldUrl": "/magazin/shop/aksesuari/instrumenti/",
+    "count": 13
+   },
+   {
+    "slug": "shimeri",
+    "name": "Шимери",
+    "oldUrl": "/magazin/shop/aksesuari/shimeri/",
+    "count": 7
+   },
+   {
+    "slug": "akrilovi-li",
+    "name": "Акрилові літери",
+    "oldUrl": "/magazin/shop/aksesuari/akrilovi-li/",
+    "count": 6
+   },
+   {
+    "slug": "emnosti-dlya-vosku",
+    "name": "Ємності для воску",
+    "oldUrl": "/magazin/shop/aksesuari/emnosti-dlya-vosku/",
+    "count": 5
+   },
+   {
+    "slug": "dekor",
+    "name": "Декор",
+    "oldUrl": "/magazin/shop/aksesuari/dekor/",
+    "count": 2
+   },
+   {
+    "slug": "zapalnichki",
+    "name": "Запальнички",
+    "oldUrl": "/magazin/shop/aksesuari/zapalnichki/",
+    "count": 1
+   }
+  ],
+  "count": 41
+ },
+ {
+  "slug": "barvnyky",
+  "name": "Барвники",
+  "short": "Барвники",
+  "oldUrl": "/magazin/shop/barvn/",
+  "image": "/images/cat/barvnyky.webp",
+  "icon": "palette",
+  "intro": "Концентровані барвники Bekro для воску: від ніжних пастельних до глибоких насичених відтінків. Фасування 5, 10, 50 і 100 г.",
+  "subcategories": [],
+  "count": 17
+ },
+ {
+  "slug": "dlya-kashpo",
+  "name": "Для кашпо",
+  "short": "Для кашпо",
+  "oldUrl": "/magazin/shop/dlya-kashp/",
+  "image": "/images/cat/dlya-kashpo.webp",
+  "icon": "leaf",
+  "intro": "Гіпс Г-10, барвники для кашпо, акрилові лаки й емалі, рідке скло та пензлі — усе, щоб створити гіпсове кашпо власноруч.",
+  "subcategories": [],
+  "count": 30
+ },
+ {
+  "slug": "dlya-dyfuzoriv",
+  "name": "Для дифузорів",
+  "short": "Дифузори",
+  "oldUrl": "/magazin/shop/dlya-difuzoriv/",
+  "image": "/images/cat/dlya-dyfuzoriv.webp",
+  "icon": "flask",
+  "intro": "Бази для дифузорів і рум-спреїв, фіброві палички, флакони та аромаолії, придатні для дифузорів, — щоб створювати аромати для дому.",
+  "subcategories": [
+   {
+    "slug": "aromaolii-dlya-difuzoriv",
+    "name": "Аромаолії для дифузорів",
+    "oldUrl": "/magazin/shop/dlya-difuzoriv/aromaolii-dlya-difuzoriv/",
+    "count": 25
+   },
+   {
+    "slug": "baza-ta-palichki",
+    "name": "Бази та палички",
+    "oldUrl": "/magazin/shop/dlya-difuzoriv/baza-ta-palichki/",
+    "count": 8
+   },
+   {
+    "slug": "tara-dlya-difuzoriv",
+    "name": "Тара для дифузорів",
+    "oldUrl": "/magazin/shop/dlya-difuzoriv/tara-dlya-difuzoriv/",
+    "count": 3
+   }
+  ],
+  "count": 37
+ },
+ {
+  "slug": "dlya-myla",
+  "name": "Для мила",
+  "short": "Для мила",
+  "oldUrl": "/magazin/shop/dlya-mila/",
+  "image": "/images/cat/dlya-myla.webp",
+  "icon": "droplet",
+  "intro": "Органічні бази для рідкого мила — для тих, хто хоче розширити асортимент власного бренду.",
+  "subcategories": [],
+  "count": 1
+ },
+ {
+  "slug": "podarunky",
+  "name": "Набори та подарунки",
+  "short": "Подарунки",
+  "oldUrl": "/magazin/shop/pod/",
+  "image": "/images/cat/podarunky.webp",
+  "icon": "gift",
+  "intro": "Бокси для створення свічок і дифузорів своїми руками, Starter kit із практичним гайдом, подарункові сертифікати, листівки та святковий декор.",
+  "subcategories": [
+   {
+    "slug": "listivki",
+    "name": "Листівки",
+    "oldUrl": "/magazin/shop/pod/listivki/",
+    "count": 26
+   }
+  ],
+  "count": 44
+ },
+ {
+  "slug": "novorichna-kolektsiya",
+  "name": "Новорічна колекція",
+  "short": "Новий рік",
+  "oldUrl": "/magazin/shop/christmas/",
+  "image": "/images/cat/christmas.webp",
+  "icon": "sparkles",
+  "intro": "Все для створення святкових свічок: зимові аромати, новорічні силіконові форми, святкові кашпо, бокси та листівки. Створіть затишну атмосферу для себе й близьких.",
+  "subcategories": [],
+  "count": 63,
+  "collection": true
+ }
+]

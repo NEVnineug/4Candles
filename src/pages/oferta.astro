@@ -1,0 +1,21 @@
+---
+import InfoPage from '../layouts/InfoPage.astro';
+import oferta from '../data/pages/oferta.html?raw';
+const toc = [...oferta.matchAll(/<h2>(.*?)<\/h2>/g)].map((m, i) => ({ id: `s${i + 1}`, label: m[1].replace(/^\d+\.\s*/, '') }));
+let n = 0;
+const body = oferta.replace(/<h2>/g, () => `<h2 id="s${++n}">`);
+---
+<InfoPage
+  title="Договір публічної оферти"
+  lead="Про укладення договору купівлі-продажу товарів дистанційним способом."
+  description="Публічна оферта інтернет-магазину 4Candles: умови купівлі-продажу, оплати, доставки, повернення та обробки персональних даних."
+  toc={toc}
+>
+  <div class="prose oferta" set:html={body} />
+</InfoPage>
+
+<style>
+  .oferta :global(h2) { font-size: var(--fs-xl); font-family: var(--font-body); font-weight: 800; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .oferta :global(h2:first-child) { border-top: 0; padding-top: 0; margin-top: 0; }
+  .oferta :global(p strong:first-child) { color: var(--accent); }
+</style>

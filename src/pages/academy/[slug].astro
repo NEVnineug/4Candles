@@ -1,0 +1,185 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ProductRail from '../../components/ProductRail.astro';
+import { articles, tools, type Article } from '../../data/academy';
+import { productsIn, getCategory } from '../../lib/catalog';
+import { site } from '../../data/site';
+
+export function getStaticPaths() {
+  return articles.map((a) => ({ params: { slug: a.slug }, props: { article: a } }));
+}
+const { article: a } = Astro.props as { article: Article };
+const toc = [...a.body.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)].map((m) => ({ id: m[1], label: m[2].replace(/<[^>]+>/g, '') }));
+const cats = (a.products ?? []).map((s) => getCategory(s)).filter(Boolean);
+const recs = (a.products ?? [])
+  .flatMap((s) => productsIn(s).filter((p) => p.available).slice(0, 4))
+  .filter((p, i, arr) => arr.findIndex((x) => x.slug === p.slug) === i)
+  .slice(0, 12);
+const idx = articles.findIndex((x) => x.slug === a.slug);
+const next = articles[(idx + 1) % articles.length];
+const more = articles.filter((x) => x.slug !== a.slug && x.slug !== next.slug).slice(0, 3);
+const url = new URL(Astro.url.pathname, site.url).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: a.title,
+  description: a.excerpt,
+  image: new URL(a.image, site.url).href,
+  inLanguage: 'uk',
+  mainEntityOfPage: url,
+  author: { '@type': 'Organization', name: site.name },
+  publisher: { '@type': 'Organization', name: site.name, logo: { '@type': 'ImageObject', url: new URL('/apple-touch-icon.png', site.url).href } },
+};
+---
+<Base title={a.title} description={a.excerpt} image={a.image} type="article" jsonLd={jsonLd}>
+  <div class="progress" data-progress aria-hidden="true"></div>
+  <header class="container art-hero">
+    <Breadcrumbs items={[{ label: 'Академія', href: '/academy/' }, { label: a.short }]} />
+    <div class="art-hero__grid">
+      <div class="art-hero__copy">
+        <span class="meta"><span class="tag">{a.tag}</span> <Icon name="clock" size={16} /> {a.minutes} хв читання</span>
+        <h1>{a.title}</h1>
+        <p class="lead">{a.excerpt}</p>
+      </div>
+      <figure class="art-hero__img"><img src={a.image} alt="" width="1200" height="800" loading="eager" fetchpriority="high" /></figure>
+    </div>
+  </header>
+
+  <div class="container art-layout">
+    <aside class="art-side">
+      {toc.length > 0 && (
+        <nav class="art-toc" aria-label="Зміст статті">
+          <p class="art-toc__title">Зміст</p>
+          {toc.map((t) => <a href={`#${t.id}`} data-toc-link={t.id}>{t.label}</a>)}
+        </nav>
+      )}
+      {cats.length > 0 && (
+        <div class="art-need">
+          <p class="art-toc__title">Знадобиться</p>
+          {cats.map((c) => (
+            <a href={`/catalog/${c!.slug}/`}><img src={c!.image} alt="" width="40" height="40" loading="lazy" /> {c!.name}</a>
+          ))}
+        </div>
+      )}
+    </aside>
+    <article class="prose art-body" set:html={a.body} />
+  </div>
+
+  {recs.length > 0 && (
+    <section class="section section--alt">
+      <div class="container">
+        <p class="eyebrow">Усе для цієї інструкції</p>
+        <h2 class="h2" style="margin-bottom:1.5rem">Матеріали з нашого каталогу</h2>
+        <ProductRail products={recs} label="Рекомендовані товари" />
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container">
+      <a class="next" href={`/academy/${next.slug}/`}>
+        <img src={next.image} alt="" width="600" height="400" loading="lazy" />
+        <div>
+          <span class="meta">Наступна стаття · {next.minutes} хв</span>
+          <strong>{next.title}</strong>
+        </div>
+        <Icon name="arrow-right" size={28} />
+      </a>
+      <div class="more">
+        {more.map((m) => <a href={`/academy/${m.slug}/`}><span class="tag">{m.tag}</span><strong>{m.title}</strong></a>)}
+        {tools.map((t) => <a href={`/academy/${t.slug}/`}><span class="tag tag--dark"><Icon name={t.icon} size={14} /> Інструмент</span><strong>{t.title}</strong></a>)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-progress]');
+  const body = document.querySelector<HTMLElement>('.art-body');
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+  const heads = links.map((l) => document.getElementById(l.dataset.tocLink!)).filter(Boolean) as HTMLElement[];
+  function onScroll() {
+    if (bar && body) {
+      const r = body.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (window.innerHeight * 0.5 - r.top) / r.height));
+      bar.style.transform = `scaleX(${p})`;
+    }
+    let cur = heads[0]?.id;
+    for (const h of heads) if (h.getBoundingClientRect().top < 160) cur = h.id;
+    links.forEach((l) => l.classList.toggle('is-active', l.dataset.tocLink === cur));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>
+
+<style>
+  .progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); z-index: 60; }
+  .art-hero { padding-block: clamp(1.25rem, 1rem + 1vw, 2rem) clamp(2rem, 1.5rem + 2vw, 3.5rem); }
+  .art-hero__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 1rem + 3vw, 4rem); align-items: center; margin-top: 1.5rem; }
+  .art-hero__copy { display: grid; gap: 1rem; justify-items: start; }
+  .art-hero h1 { font-family: var(--font-display); font-size: var(--fs-4xl); line-height: 1.04; letter-spacing: -0.015em; }
+  .art-hero__img { border-radius: var(--radius-xl); overflow: hidden; background: var(--surface-2); }
+  .art-hero__img img { width: 100%; aspect-ratio: 3/2; object-fit: cover; }
+  .meta { display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--fs-sm); color: var(--ink-3); }
+  .tag { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.65rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong); font-weight: 700; font-size: var(--fs-xs); }
+  .tag--dark { background: var(--ink); color: var(--flame-1); }
+
+  .art-layout { display: grid; grid-template-columns: 240px minmax(0, 720px); gap: clamp(2rem, 1rem + 5vw, 6rem); padding-bottom: clamp(3rem, 2rem + 3vw, 5rem); }
+  .art-side { position: sticky; top: calc(var(--header-h) + 1.5rem); align-self: start; display: grid; gap: 2rem; }
+  .art-toc { display: grid; gap: 0.2rem; border-left: 2px solid var(--line); }
+  .art-toc__title { font-size: var(--fs-xs); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 0.5rem 1rem; }
+  .art-toc a { display: block; padding: 0.35rem 0 0.35rem 1rem; margin-left: -2px; border-left: 2px solid transparent; font-size: var(--fs-sm); color: var(--ink-2); text-decoration: none; transition: color .2s, border-color .2s; }
+  .art-toc a:hover { color: var(--ink); }
+  .art-toc a.is-active { color: var(--accent); border-left-color: var(--accent); font-weight: 700; }
+  .art-need { display: grid; gap: 0.4rem; }
+  .art-need .art-toc__title { margin-left: 0; }
+  .art-need a { display: flex; align-items: center; gap: 0.6rem; font-size: var(--fs-sm); font-weight: 600; text-decoration: none; padding: 0.35rem; border-radius: var(--radius-sm); }
+  .art-need a:hover { background: var(--surface-2); }
+  .art-need img { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; }
+
+  .art-body :global(h2) { scroll-margin-top: calc(var(--header-h) + 1.5rem); }
+  .art-body :global(h3) { font-size: var(--fs-lg); }
+  .art-body :global(ol.steps) { list-style: none; padding: 0; counter-reset: st; display: grid; gap: 0; margin-top: 1.5rem; }
+  .art-body :global(ol.steps > li) { counter-increment: st; position: relative; padding: 0 0 1.75rem 3.75rem; margin: 0; }
+  .art-body :global(ol.steps > li::before) { content: counter(st); position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; background: var(--ink); color: #fff; font-weight: 800; font-family: var(--font-body); }
+  .art-body :global(ol.steps > li:not(:last-child)::after) { content: ''; position: absolute; left: 19px; top: 46px; bottom: 6px; width: 2px; background: var(--line); }
+  .art-body :global(ol.steps h3) { margin-top: 0.35rem; font-size: var(--fs-lg); }
+  .art-body :global(ol.steps p) { margin-top: 0.4rem; }
+  .art-body :global(.callout) { padding: 1.1rem 1.25rem; border-radius: var(--radius); background: var(--sage-soft); color: var(--ink); border: 1px solid color-mix(in srgb, var(--sage) 25%, transparent); }
+  .art-body :global(.callout a) { color: var(--sage); font-weight: 700; }
+  .art-body :global(.formula) { padding: 1.25rem 1.5rem; border-radius: var(--radius-lg); background: var(--ink); color: #fff; font-family: var(--font-display); font-size: var(--fs-xl); text-align: center; }
+  .art-body :global(.checklist) { list-style: none; padding: 0; }
+  .art-body :global(.checklist li) { position: relative; padding-left: 2rem; }
+  .art-body :global(.checklist li::before) { content: ''; position: absolute; left: 0; top: 0.2em; width: 1.25rem; height: 1.25rem; border-radius: 6px; background: var(--success-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f6b3a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / 70% no-repeat; }
+  .art-body :global(.cards-2) { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .art-body :global(.cards-2 > div) { padding: 1.25rem; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); margin: 0; }
+  .art-body :global(.cards-2 h3) { margin-top: 0; font-size: var(--fs-md); }
+  .art-body :global(.cards-2 p) { margin-top: 0.4rem; font-size: var(--fs-sm); }
+  .art-body :global(blockquote) { font-family: var(--font-display); font-style: italic; font-size: var(--fs-lg); }
+
+  .next { display: grid; grid-template-columns: 160px 1fr auto; gap: 1.5rem; align-items: center; padding: 1rem; padding-right: 2rem; border-radius: var(--radius-xl); background: var(--surface); border: 1px solid var(--line); text-decoration: none; transition: border-color .2s, box-shadow .25s; }
+  .next:hover { border-color: var(--ink); box-shadow: var(--shadow); }
+  .next img { width: 160px; aspect-ratio: 3/2; object-fit: cover; border-radius: var(--radius); }
+  .next div { display: grid; gap: 0.3rem; }
+  .next strong { font-family: var(--font-display); font-size: var(--fs-xl); line-height: 1.2; }
+  .next :global(svg) { color: var(--accent); }
+  .more { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin-top: 1rem; }
+  .more a { display: grid; gap: 0.5rem; justify-items: start; padding: 1.1rem; border-radius: var(--radius-lg); border: 1px solid var(--line); text-decoration: none; }
+  .more a:hover { border-color: var(--ink); }
+  .more strong { font-size: var(--fs-sm); line-height: 1.35; }
+  @media (max-width: 960px) {
+    .art-layout { grid-template-columns: 1fr; }
+    .art-side { position: static; order: 2; }
+    .art-toc { display: none; }
+    .art-hero__grid { grid-template-columns: 1fr; }
+    .art-hero__img { order: -1; }
+  }
+  @media (max-width: 600px) {
+    .art-body :global(.cards-2) { grid-template-columns: 1fr; }
+    .next { grid-template-columns: 1fr; padding: 1rem; }
+    .next img { width: 100%; }
+    .next > :global(svg) { display: none; }
+  }
+</style>

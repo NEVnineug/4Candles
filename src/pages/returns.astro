@@ -1,0 +1,89 @@
+---
+import InfoPage from '../layouts/InfoPage.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+---
+<InfoPage
+  title="Обмін та повернення"
+  lead="Відповідно до Закону України «Про захист прав споживачів» ви маєте право повернути товар належної якості протягом 14 календарних днів з моменту отримання."
+  description="Умови обміну та повернення в 4Candles: 14 днів на повернення товару належної якості, повернення коштів протягом 7 банківських днів, гарантія 14 днів."
+  toc={[{ id: 'conditions', label: 'Умови повернення' }, { id: 'how', label: 'Як повернути' }, { id: 'warranty', label: 'Гарантія' }, { id: 'complaints', label: 'Скарги та звернення' }, { id: 'data', label: 'Персональні дані' }, { id: 'legal', label: 'Юридична інформація' }]}
+>
+  <div class="facts">
+    <div><strong>14</strong><span>днів на повернення</span></div>
+    <div><strong>7</strong><span>банківських днів на повернення коштів</span></div>
+    <div><strong>14</strong><span>днів гарантії</span></div>
+  </div>
+
+  <section id="conditions" class="block">
+    <h2 class="block__h">Умови повернення</h2>
+    <ul class="checks">
+      <li><Icon name="check" size={18} /> Товар не використовувався</li>
+      <li><Icon name="check" size={18} /> Збережено товарний вигляд</li>
+      <li><Icon name="check" size={18} /> Збережено упаковку та комплектацію</li>
+    </ul>
+    <p class="note note--warn"><Icon name="info" size={18} /> <span>Деякі категорії товарів відповідно до постанови Кабінету Міністрів України не підлягають обміну та поверненню (наприклад, окремі витратні матеріали).</span></p>
+  </section>
+
+  <section id="how" class="block">
+    <h2 class="block__h">Як повернути товар</h2>
+    <ol class="steps-v">
+      <li><strong>Напишіть нам</strong><span>В Instagram Direct, Viber, Telegram або за контактами на сторінці <a href="/contacts/">«Контакти»</a> — протягом 14 днів з моменту отримання.</span></li>
+      <li><strong>Надішліть товар</strong><span>Повернення товару належної якості здійснюється за рахунок покупця.</span></li>
+      <li><strong>Отримайте кошти</strong><span>Після отримання повернення ми повертаємо кошти протягом 7 банківських днів.</span></li>
+    </ol>
+  </section>
+
+  <section id="warranty" class="block">
+    <h2 class="block__h">Гарантія</h2>
+    <p class="p">Гарантійний термін на товари становить <strong>14 календарних днів</strong> з моменту отримання, якщо інше не зазначено в описі товару. Якщо ви виявили дефект або проблему — повідомте нас протягом 14 днів з моменту отримання товару. Ми обов’язково допоможемо вирішити ситуацію.</p>
+  </section>
+
+  <section id="complaints" class="block">
+    <h2 class="block__h">Скарги та звернення</h2>
+    <p class="p">Скарги щодо якості товару приймаються протягом 14 днів з моменту отримання. Звернутися можна:</p>
+    <div class="channels">
+      <a href={site.instagram.href} target="_blank" rel="noopener"><Icon name="instagram" /> Instagram Direct</a>
+      <a href={site.viber.href}><Icon name="viber" /> Viber</a>
+      <a href={`mailto:${site.email}`}><Icon name="mail" /> {site.email}</a>
+      <a href={site.phone.href}><Icon name="phone" /> {site.phone.display}</a>
+    </div>
+  </section>
+
+  <section id="data" class="block">
+    <h2 class="block__h">Персональні дані</h2>
+    <p class="p">Оформлюючи замовлення, ви надаєте згоду на обробку персональних даних виключно для оформлення та доставки замовлення, здійснення оплати та комунікації з вами. Ми не передаємо ваші дані третім особам, окрім служб доставки та платіжних систем.</p>
+  </section>
+
+  <section id="legal" class="block">
+    <h2 class="block__h">Юридична інформація</h2>
+    <p class="p">Магазин 4Candles працює відповідно до Закону України «Про електронну комерцію», Закону України «Про захист прав споживачів» та Закону України «Про захист персональних даних». Повні умови — у <a href="/oferta/">договорі публічної оферти</a>.</p>
+  </section>
+</InfoPage>
+
+<style>
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2.5rem; }
+  .facts div { display: grid; gap: 0.2rem; padding: 1.25rem 1.35rem; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); }
+  .facts strong { font-family: var(--font-display); font-size: 2.75rem; line-height: 1; color: var(--accent); }
+  .facts span { font-size: var(--fs-sm); color: var(--ink-2); }
+  .block + .block { margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem); }
+  .block__h { font-family: var(--font-display); font-size: var(--fs-2xl); margin-bottom: 1.1rem; }
+  .p { color: var(--ink-2); line-height: 1.75; }
+  .p a { color: var(--accent); }
+  .checks { list-style: none; display: grid; gap: 0.6rem; }
+  .checks li { display: flex; gap: 0.7rem; align-items: center; font-weight: 600; }
+  .checks :global(svg) { color: var(--success); }
+  .note { display: flex; gap: 0.65rem; align-items: flex-start; margin-top: 1.25rem; padding: 1rem 1.15rem; border-radius: var(--radius); font-size: var(--fs-sm); line-height: 1.55; }
+  .note :global(svg) { flex: none; margin-top: 2px; }
+  .note--warn { background: var(--accent-soft); color: var(--accent-strong); }
+  .steps-v { list-style: none; counter-reset: s; display: grid; gap: 0; }
+  .steps-v li { counter-increment: s; position: relative; display: grid; gap: 0.2rem; padding: 0 0 1.5rem 3.25rem; }
+  .steps-v li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center; background: var(--ink); color: #fff; font-weight: 800; font-size: var(--fs-sm); }
+  .steps-v li:not(:last-child)::after { content: ''; position: absolute; left: 16px; top: 36px; bottom: 4px; width: 2px; background: var(--line); }
+  .steps-v span { color: var(--ink-2); font-size: 0.9375rem; }
+  .steps-v a { color: var(--accent); }
+  .channels { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+  .channels a { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem; border-radius: 999px; border: 1.5px solid var(--line-strong); text-decoration: none; font-weight: 600; font-size: var(--fs-sm); background: var(--surface); }
+  .channels a:hover { border-color: var(--ink); }
+  @media (max-width: 600px) { .facts { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,239 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { productsIn, parseQuantity } from '../../lib/catalog';
+
+// Віск із фасуванням у грамах — для підбору вигідних упаковок
+const waxes = productsIn('visk')
+  .filter((p) => p.available && !/гелев/i.test(p.name))
+  .map((p) => ({
+    slug: p.slug,
+    name: p.name,
+    packs: p.variants
+      .map((v, i) => ({ i, label: v.label, price: v.price, g: parseQuantity(v.label)?.amount ?? 0, ok: v.available }))
+      .filter((v) => v.g > 0 && v.ok),
+  }))
+  .filter((w) => w.packs.length > 0);
+const presets = [100, 150, 200, 250, 300, 500];
+---
+<Base
+  title="Калькулятор воску та аромаолії для свічок"
+  description="Розрахуйте, скільки соєвого воску й аромаолії потрібно для ваших свічок: об’єм тари, кількість, відсоток аромату. Підбір вигідного фасування воску."
+>
+  <div class="container page-hero">
+    <Breadcrumbs items={[{ label: 'Академія', href: '/academy/' }, { label: 'Калькулятор воску' }]} />
+    <div class="t-hero">
+      <span class="t-hero__i"><Icon name="calculator" size={28} /></span>
+      <div>
+        <p class="eyebrow">Інструмент</p>
+        <h1>Калькулятор воску й аромаолії</h1>
+        <p class="lead">Щільність соєвого воску ≈ 0,9 г/мл, тож вага воску = об’єм тари × 0,9. Аромаолію рахуємо у відсотках від ваги воску.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container calc" data-calc>
+    <form class="calc__form" onsubmit="return false">
+      <div class="field">
+        <label class="field__label" for="vol">Об’єм однієї тари, мл</label>
+        <div class="stepper">
+          <button type="button" class="stepper__b" data-step="-10" aria-label="Зменшити на 10 мл"><Icon name="minus" size={18} /></button>
+          <input id="vol" class="input" type="number" min="10" max="5000" step="10" value="200" inputmode="numeric" data-vol />
+          <button type="button" class="stepper__b" data-step="10" aria-label="Збільшити на 10 мл"><Icon name="plus" size={18} /></button>
+        </div>
+        <div class="presets">
+          {presets.map((v) => <button type="button" class="chip" data-preset={v} aria-pressed={v === 200 ? 'true' : 'false'}>{v} мл</button>)}
+        </div>
+        <p class="field__hint">Не знаєте об’єм? Наповніть тару водою до рівня воску й виміряйте мірною склянкою.</p>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="cnt">Кількість свічок</label>
+        <div class="stepper">
+          <button type="button" class="stepper__b" data-cstep="-1" aria-label="Менше"><Icon name="minus" size={18} /></button>
+          <input id="cnt" class="input" type="number" min="1" max="1000" value="1" inputmode="numeric" data-cnt />
+          <button type="button" class="stepper__b" data-cstep="1" aria-label="Більше"><Icon name="plus" size={18} /></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="fo">Аромаолія: <strong data-fo-out>8</strong>%</label>
+        <input id="fo" type="range" min="0" max="12" step="0.5" value="8" data-fo />
+        <div class="scale"><span>0%</span><span>6% — легкий</span><span>8–10% — насичений</span><span>12%</span></div>
+        <p class="field__hint">Перевіряйте максимальне навантаження у вашому воску (зазвичай 10–12%).</p>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="wax">Віск</label>
+        <select id="wax" class="select" data-wax>
+          {waxes.map((w) => <option value={w.slug}>{w.name}</option>)}
+        </select>
+      </div>
+    </form>
+
+    <div class="calc__out" aria-live="polite">
+      <div class="res res--main">
+        <span class="res__label">Воску потрібно</span>
+        <strong><span data-out-wax>180</span> <small>г</small></strong>
+        <span class="res__sub" data-out-wax-each>по 180 г на свічку</span>
+      </div>
+      <div class="res-row">
+        <div class="res">
+          <span class="res__label">Аромаолії</span>
+          <strong><span data-out-fo>14</span> <small>г</small></strong>
+          <span class="res__sub" data-out-fo-each>≈ 14 мл</span>
+        </div>
+        <div class="res">
+          <span class="res__label">Разом суміш</span>
+          <strong><span data-out-total>194</span> <small>г</small></strong>
+          <span class="res__sub">віск + аромат</span>
+        </div>
+      </div>
+      <div class="buy">
+        <p class="buy__title"><Icon name="package" size={18} /> Вигідне фасування</p>
+        <p class="buy__plan" data-out-plan>—</p>
+        <div class="buy__cta">
+          <a class="btn btn--accent btn--block" href="#" data-out-link>Перейти до воску <Icon name="arrow-right" size={18} /></a>
+          <a class="btn btn--ghost btn--block" href="/catalog/aromaolii/">Обрати аромаолію</a>
+        </div>
+      </div>
+      <p class="note"><Icon name="info" size={16} /> <span>Додайте 5–10% запасу на налипання в ємності для топлення.</span></p>
+    </div>
+  </div>
+
+  <section class="section section--alt">
+    <div class="container howto">
+      <div>
+        <h2 class="h2">Як ми рахуємо</h2>
+        <p class="formula">Віск (г) = Об’єм (мл) × 0,9 × кількість</p>
+        <p class="formula">Аромаолія (г) = Віск (г) × % / 100</p>
+      </div>
+      <div class="howto__links">
+        <a href="/academy/vaha-vosku/"><Icon name="book" /> <span><strong>Як розрахувати вагу воску</strong>Детальна стаття з прикладами</span></a>
+        <a href="/academy/pidbir-gnota/"><Icon name="ruler" /> <span><strong>Таблиця підбору ґнота</strong>Підберіть ґніт під діаметр тари</span></a>
+        <a href="/academy/persha-svichka/"><Icon name="flame" /> <span><strong>Перша свічка</strong>Покрокова інструкція</span></a>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="wax-data" set:html={JSON.stringify(waxes)} />
+</Base>
+
+<script>
+  import { formatPrice } from '../../lib/store';
+  type Pack = { i: number; label: string; price: number; g: number };
+  type Wax = { slug: string; name: string; packs: Pack[] };
+  const waxes: Wax[] = JSON.parse(document.getElementById('wax-data')!.textContent || '[]');
+  const root = document.querySelector<HTMLElement>('[data-calc]')!;
+  const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const vol = $<HTMLInputElement>('[data-vol]');
+  const cnt = $<HTMLInputElement>('[data-cnt]');
+  const fo = $<HTMLInputElement>('[data-fo]');
+  const wax = $<HTMLSelectElement>('[data-wax]');
+  const fmt = (n: number) => new Intl.NumberFormat('uk-UA', { maximumFractionDigits: n < 100 ? 1 : 0 }).format(n);
+  const fmtKg = (g: number) => (g >= 1000 ? `${fmt(g / 1000)} кг` : `${fmt(g)} г`);
+
+  /** Найдешевша комбінація упаковок, що покриває потрібну вагу (unbounded knapsack по 50 г). */
+  function bestPlan(need: number, packs: Pack[]) {
+    const unit = 50;
+    const N = Math.ceil(need / unit);
+    const sizes = packs.map((p) => Math.max(1, Math.round(p.g / unit)));
+    const maxS = Math.max(...sizes);
+    const L = N + maxS;
+    const cost = new Array(L + 1).fill(Infinity);
+    const pick = new Array(L + 1).fill(-1);
+    cost[0] = 0;
+    for (let w = 1; w <= L; w++) {
+      sizes.forEach((s, k) => {
+        if (s <= w && cost[w - s] + packs[k].price < cost[w]) { cost[w] = cost[w - s] + packs[k].price; pick[w] = k; }
+      });
+    }
+    let best = -1;
+    for (let w = N; w <= L; w++) if (cost[w] < Infinity && (best < 0 || cost[w] < cost[best])) best = w;
+    if (best < 0) return null;
+    const counts = new Map<number, number>();
+    for (let w = best; w > 0; w -= sizes[pick[w]]) counts.set(pick[w], (counts.get(pick[w]) ?? 0) + 1);
+    return { total: cost[best], items: [...counts].sort((a, b) => packs[b[0]].g - packs[a[0]].g).map(([k, n]) => ({ pack: packs[k], n })) };
+  }
+
+  function update() {
+    const v = Math.max(0, parseFloat(vol.value) || 0);
+    const c = Math.max(1, Math.round(parseFloat(cnt.value) || 1));
+    const p = parseFloat(fo.value);
+    const waxG = v * 0.9 * c;
+    const foG = (waxG * p) / 100;
+    $('[data-fo-out]').textContent = String(p).replace('.', ',');
+    $('[data-out-wax]').textContent = fmt(waxG);
+    $('[data-out-wax-each]').textContent = c > 1 ? `по ${fmt(v * 0.9)} г на свічку · ${fmtKg(waxG)} разом` : `${fmt(v * 0.9)} г на свічку`;
+    $('[data-out-fo]').textContent = fmt(foG);
+    $('[data-out-fo-each]').textContent = c > 1 ? `≈ ${fmt(foG / c)} г на свічку` : `≈ ${fmt(foG)} мл`;
+    $('[data-out-total]').textContent = fmt(waxG + foG);
+    root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.preset! === v)));
+
+    const w = waxes.find((x) => x.slug === wax.value);
+    const link = $<HTMLAnchorElement>('[data-out-link]');
+    const plan = w && waxG > 0 ? bestPlan(waxG * 1.05, w.packs) : null;
+    if (w) link.href = `/product/${w.slug}/`;
+    $('[data-out-plan]').innerHTML = plan
+      ? `${plan.items.map((x) => `<b>${x.n} × ${x.pack.label}</b>`).join(' + ')} <span>· ${formatPrice(plan.total)}</span>`
+      : '—';
+  }
+  root.addEventListener('input', update);
+  root.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const pr = t.closest<HTMLButtonElement>('[data-preset]');
+    if (pr) { vol.value = pr.dataset.preset!; update(); return; }
+    const st = t.closest<HTMLButtonElement>('[data-step]');
+    if (st) { vol.value = String(Math.max(10, (parseFloat(vol.value) || 0) + +st.dataset.step!)); update(); return; }
+    const cs = t.closest<HTMLButtonElement>('[data-cstep]');
+    if (cs) { cnt.value = String(Math.max(1, (parseInt(cnt.value) || 1) + +cs.dataset.cstep!)); update(); }
+  });
+  wax.addEventListener('change', update);
+  update();
+</script>
+
+<style>
+  .t-hero { display: flex; gap: 1.25rem; align-items: flex-start; margin-top: 1.25rem; max-width: 900px; }
+  .t-hero__i { width: 64px; height: 64px; flex: none; display: grid; place-items: center; border-radius: 18px; background: var(--ink); color: var(--flame-1); }
+  .t-hero h1 { margin: 0.25rem 0 0.75rem; }
+  .calc { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(1.5rem, 1rem + 2vw, 3rem); align-items: start; padding-bottom: clamp(3rem, 2rem + 3vw, 5rem); }
+  .calc__form { display: grid; gap: 1.75rem; padding: clamp(1.25rem, 1rem + 1vw, 2rem); border-radius: var(--radius-xl); background: var(--surface); border: 1px solid var(--line); }
+  .stepper { display: flex; align-items: stretch; max-width: 240px; border: 1.5px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+  .stepper .input { border: 0; border-radius: 0; text-align: center; font-size: var(--fs-xl); font-weight: 800; flex: 1; min-width: 0; -moz-appearance: textfield; }
+  .stepper .input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .stepper__b { width: 48px; flex: none; display: grid; place-items: center; background: var(--surface-2); border: 0; cursor: pointer; color: var(--ink); }
+  .stepper__b:hover { background: var(--surface-3); }
+  .presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.25rem; }
+  input[type='range'] { width: 100%; accent-color: var(--accent); }
+  .scale { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--ink-3); }
+  .calc__out { position: sticky; top: calc(var(--header-h) + 1.25rem); display: grid; gap: 1rem; }
+  .res { display: grid; gap: 0.15rem; padding: 1.25rem; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); }
+  .res__label { font-size: var(--fs-xs); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .res strong { font-family: var(--font-display); font-size: var(--fs-3xl); line-height: 1.1; }
+  .res strong small { font-size: 0.5em; font-family: var(--font-body); color: var(--ink-3); }
+  .res__sub { font-size: var(--fs-sm); color: var(--ink-2); }
+  .res--main { background: var(--ink); color: #fff; border-color: var(--ink); padding: 1.5rem; }
+  .res--main strong { font-size: clamp(3rem, 2rem + 3vw, 4.5rem); color: var(--flame-1); }
+  .res--main .res__label, .res--main .res__sub, .res--main small { color: rgba(255,255,255,.65) !important; }
+  .res-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .buy { display: grid; gap: 0.6rem; padding: 1.25rem; border-radius: var(--radius-lg); background: var(--accent-soft); }
+  .buy__title { display: flex; gap: 0.5rem; align-items: center; font-weight: 800; color: var(--accent-strong); font-size: var(--fs-sm); }
+  .buy__plan { font-size: var(--fs-lg); }
+  .buy__plan :global(span) { color: var(--ink-2); font-weight: 600; }
+  .buy__cta { display: grid; gap: 0.5rem; margin-top: 0.25rem; }
+  .note { display: flex; gap: 0.5rem; font-size: var(--fs-sm); color: var(--ink-3); }
+  .note :global(svg) { flex: none; margin-top: 3px; }
+  .howto { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+  .formula { margin-top: 1rem; padding: 1rem 1.25rem; border-radius: var(--radius-lg); background: var(--ink); color: #fff; font-family: var(--font-display); font-size: var(--fs-lg); }
+  .howto__links { display: grid; gap: 0.75rem; }
+  .howto__links a { display: flex; gap: 1rem; align-items: center; padding: 1rem 1.25rem; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); text-decoration: none; }
+  .howto__links a:hover { border-color: var(--ink); }
+  .howto__links :global(svg) { color: var(--accent); flex: none; }
+  .howto__links span { display: grid; font-size: var(--fs-sm); color: var(--ink-3); }
+  .howto__links strong { color: var(--ink); font-size: var(--fs-md); }
+  @media (max-width: 860px) {
+    .calc, .howto { grid-template-columns: 1fr; }
+    .calc__out { position: static; }
+  }
+</style>

@@ -1,0 +1,52 @@
+---
+import ProductCard from './ProductCard.astro';
+import Icon from './Icon.astro';
+import type { Product } from '../lib/catalog';
+
+interface Props {
+  products: Product[];
+  id?: string;
+  label?: string;
+}
+const { products, id, label = 'Товари' } = Astro.props;
+---
+<div class="rail" data-rail id={id}>
+  <div class="scroller" data-rail-track role="list" aria-label={label}>
+    {products.map((p) => <div role="listitem"><ProductCard product={p} /></div>)}
+  </div>
+  <div class="rail__nav">
+    <button class="rail__btn" type="button" data-rail-prev aria-label="Попередні товари"><Icon name="chevron-left" size={20} /></button>
+    <button class="rail__btn" type="button" data-rail-next aria-label="Наступні товари"><Icon name="chevron-right" size={20} /></button>
+  </div>
+</div>
+
+<style>
+  .rail { position: relative; }
+  .rail__nav { position: absolute; top: calc(50% - 60px); left: -22px; right: -22px; display: flex; justify-content: space-between; pointer-events: none; }
+  .rail__btn {
+    pointer-events: auto; width: 46px; height: 46px; border-radius: 999px; display: grid; place-items: center;
+    background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); color: var(--ink);
+    transition: opacity 0.2s, transform 0.2s var(--ease);
+  }
+  .rail__btn:hover { transform: scale(1.06); }
+  .rail__btn:disabled { opacity: 0; pointer-events: none; }
+  @media (max-width: 1100px), (hover: none) { .rail__nav { display: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-rail]').forEach((rail) => {
+    const track = rail.querySelector<HTMLElement>('[data-rail-track]')!;
+    const prev = rail.querySelector<HTMLButtonElement>('[data-rail-prev]')!;
+    const next = rail.querySelector<HTMLButtonElement>('[data-rail-next]')!;
+    const update = () => {
+      prev.disabled = track.scrollLeft < 8;
+      next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
+    };
+    const step = () => track.clientWidth * 0.9;
+    prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+    track.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(track);
+    update();
+  });
+</script>

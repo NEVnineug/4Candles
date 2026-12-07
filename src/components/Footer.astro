@@ -1,0 +1,107 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site, buyerNav } from '../data/site';
+import { categories } from '../lib/catalog';
+import { articles } from '../data/academy';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="container">
+    <div class="footer__cta">
+      <div>
+        <p class="eyebrow">Потрібна порада?</p>
+        <p class="footer__cta-title">Допоможемо підібрати віск, ґніт і аромат під вашу свічку</p>
+      </div>
+      <div class="footer__cta-actions">
+        <a class="btn btn--light" href={site.instagram.href} target="_blank" rel="noopener"><Icon name="instagram" /> Написати в Instagram</a>
+        <a class="btn btn--ghost footer__ghost" href={site.viber.href}><Icon name="viber" /> Viber</a>
+      </div>
+    </div>
+
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <Logo inverted size="lg" />
+        <p>Український магазин професійних матеріалів для свічок і дифузорів. Створюємо більше світла — навіть у складні часи.</p>
+        <div class="footer__social">
+          <a href={site.instagram.href} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" /></a>
+          <a href={site.viber.href} aria-label="Viber"><Icon name="viber" /></a>
+          <a href={`mailto:${site.email}`} aria-label="Email"><Icon name="mail" /></a>
+        </div>
+      </div>
+
+      <nav aria-label="Каталог">
+        <p class="footer__title">Каталог</p>
+        <ul>
+          {categories.map((c) => <li><a href={`/catalog/${c.slug}/`}>{c.name}</a></li>)}
+        </ul>
+      </nav>
+
+      <nav aria-label="Покупцям">
+        <p class="footer__title">Покупцям</p>
+        <ul>
+          {buyerNav.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+          <li><a href="/corporate/">Корпоративні рішення</a></li>
+          <li><a href="/favorites/">Обране</a></li>
+        </ul>
+        <p class="footer__title footer__title--gap">Академія</p>
+        <ul>
+          {articles.slice(0, 4).map((a) => <li><a href={`/academy/${a.slug}/`}>{a.short}</a></li>)}
+          <li><a href="/academy/kalkulyator-vosku/">Калькулятор воску</a></li>
+        </ul>
+      </nav>
+
+      <div>
+        <p class="footer__title">Контакти</p>
+        <ul class="footer__contacts">
+          <li><Icon name="phone" size={18} /><a href={site.phone.href}>{site.phone.display}</a></li>
+          <li><Icon name="mail" size={18} /><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><Icon name="pin" size={18} /><a href={site.address.mapUrl} target="_blank" rel="noopener">Самовивіз: {site.address.full}</a></li>
+          <li><Icon name="clock" size={18} /><span>{site.schedule.map((s) => <>{s.short}: {s.hours}<br /></>)}</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <p>© {year} 4Candles. Усі права захищено.</p>
+      <div class="footer__pay" aria-label="Способи оплати">
+        <span>Apple Pay</span><span>Google Pay</span><span>monopay</span><span>Visa / Mastercard</span>
+      </div>
+      <a href="/oferta/">Договір публічної оферти</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { background: var(--ink); color: #cfc6ba; padding-top: clamp(2.5rem, 2rem + 3vw, 4.5rem); margin-top: clamp(3rem, 2rem + 4vw, 6rem); }
+  .footer a:not(.btn) { color: inherit; text-decoration: none; }
+  .footer a:not(.btn):hover { color: #fff; }
+  .footer__cta {
+    display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); border-radius: var(--radius-xl);
+    background: radial-gradient(120% 140% at 0% 0%, #3a2a1c 0%, #231d18 55%, #1f1a16 100%);
+    border: 1px solid rgb(255 255 255 / 0.06);
+  }
+  .footer__cta .eyebrow { color: var(--flame-1); }
+  .footer__cta-title { margin-top: 0.5rem; font-family: var(--font-display); font-size: var(--fs-2xl); color: #fff; max-width: 620px; line-height: 1.2; }
+  .footer__cta-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .footer__ghost { --btn-fg: #fff; --btn-bd: rgb(255 255 255 / 0.3); }
+  .footer__ghost:hover { --btn-bg: rgb(255 255 255 / 0.08); --btn-bd: #fff; }
+
+  .footer__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 2.5rem; padding-block: clamp(2.5rem, 2rem + 2vw, 4rem); }
+  .footer__brand p { margin-top: 1.25rem; max-width: 340px; font-size: var(--fs-sm); line-height: 1.7; }
+  .footer__social { display: flex; gap: 0.5rem; margin-top: 1.5rem; }
+  .footer__social a { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.18); transition: 0.2s; }
+  .footer__social a:hover { background: #fff; color: var(--ink); }
+  .footer__social :global(svg) { width: 20px; height: 20px; }
+  .footer__title { color: #fff; font-weight: 700; margin-bottom: 1rem; letter-spacing: 0.02em; }
+  .footer__title--gap { margin-top: 1.75rem; }
+  .footer ul { list-style: none; display: grid; gap: 0.55rem; font-size: var(--fs-sm); }
+  .footer__contacts li { display: flex; gap: 0.7rem; align-items: flex-start; line-height: 1.5; }
+  .footer__contacts :global(svg) { flex: none; margin-top: 2px; color: var(--flame-1); }
+  .footer__bottom { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; padding-block: 1.5rem calc(1.5rem + env(safe-area-inset-bottom)); border-top: 1px solid rgb(255 255 255 / 0.1); font-size: var(--fs-xs); color: #a39a8f; }
+  .footer__pay { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .footer__pay span { padding: 0.3rem 0.6rem; border: 1px solid rgb(255 255 255 / 0.15); border-radius: 6px; font-weight: 700; color: #ddd5ca; }
+  @media (max-width: 980px) { .footer__grid { grid-template-columns: 1fr 1fr; } .footer__brand { grid-column: 1 / -1; } }
+  @media (max-width: 560px) { .footer__grid { grid-template-columns: 1fr; } }
+</style>

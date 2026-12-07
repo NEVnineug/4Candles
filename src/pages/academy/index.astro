@@ -1,0 +1,113 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { articles, tools } from '../../data/academy';
+const [lead, ...rest] = articles;
+---
+<Base
+  title="Академія 4Candles — інструкції зі свічковаріння"
+  description="Покрокові інструкції, поради та інструменти для свічковаріння: перша свічка, фростінг, гіпсові кашпо, розрахунок воску, підбір ґнота."
+>
+  <div class="container page-hero">
+    <Breadcrumbs items={[{ label: 'Академія' }]} />
+    <div class="ac-hero">
+      <div>
+        <p class="eyebrow">Академія 4Candles</p>
+        <h1>Вчимося робити свічки <em>правильно</em></h1>
+      </div>
+      <p class="lead">Перевірені інструкції від команди, яка щодня тестує віск, аромати й ґноти. Без води — лише те, що допоможе з першого разу.</p>
+    </div>
+  </div>
+
+  <section class="container">
+    <div class="tools">
+      {tools.map((t) => (
+        <a class="tool" href={`/academy/${t.slug}/`}>
+          <span class="tool__i"><Icon name={t.icon} size={26} /></span>
+          <span class="tool__body">
+            <span class="tool__tag">Інструмент</span>
+            <strong>{t.title}</strong>
+            <span class="tool__text">{t.excerpt}</span>
+          </span>
+          <Icon name="arrow-right" class="tool__arrow" />
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="h2 sr-title">Статті</h2>
+      <a class="feat reveal" href={`/academy/${lead.slug}/`}>
+        <div class="feat__img"><img src={lead.image} alt="" width="1200" height="800" loading="eager" /></div>
+        <div class="feat__body">
+          <span class="meta"><span class="tag">{lead.tag}</span> {lead.minutes} хв читання</span>
+          <h3>{lead.title}</h3>
+          <p>{lead.excerpt}</p>
+          <span class="link-arrow">Читати інструкцію <Icon name="arrow-right" size={18} /></span>
+        </div>
+      </a>
+      <div class="grid">
+        {rest.map((a) => (
+          <a class="art reveal" href={`/academy/${a.slug}/`}>
+            <div class="art__img"><img src={a.image} alt="" width="800" height="560" loading="lazy" /></div>
+            <span class="meta"><span class="tag">{a.tag}</span> {a.minutes} хв</span>
+            <h3>{a.title}</h3>
+            <p>{a.excerpt}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="container ask">
+      <div>
+        <h2 class="h2">Не знайшли відповідь?</h2>
+        <p>Напишіть нам у Direct — підкажемо віск, ґніт і пропорції під вашу тару.</p>
+      </div>
+      <a class="btn btn--accent btn--lg" href="https://instagram.com/4candles_ua" target="_blank" rel="noopener"><Icon name="instagram" /> Запитати в Instagram</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ac-hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem; align-items: end; margin-top: 1.25rem; }
+  .ac-hero h1 { font-size: var(--fs-4xl); line-height: 1.02; }
+  .ac-hero em { color: var(--accent); }
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .tool { display: flex; gap: 1.1rem; align-items: center; padding: 1.35rem 1.5rem; border-radius: var(--radius-xl); background: var(--ink); color: #f4efe8; text-decoration: none; transition: transform .25s var(--ease), box-shadow .25s; }
+  .tool:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .tool__i { width: 56px; height: 56px; flex: none; display: grid; place-items: center; border-radius: 16px; background: rgba(255,255,255,.08); color: var(--flame-1); }
+  .tool__body { display: grid; gap: 0.2rem; flex: 1; }
+  .tool__tag { font-size: var(--fs-xs); letter-spacing: .1em; text-transform: uppercase; font-weight: 800; color: var(--flame-1); }
+  .tool strong { font-size: var(--fs-lg); }
+  .tool__text { font-size: var(--fs-sm); color: rgba(244,239,232,.7); }
+  .tool :global(.tool__arrow) { flex: none; transition: transform .25s var(--ease); }
+  .tool:hover :global(.tool__arrow) { transform: translateX(4px); }
+  .sr-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .feat { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(1.5rem, 1rem + 3vw, 3.5rem); align-items: center; text-decoration: none; margin-bottom: 3rem; }
+  .feat__img, .art__img { border-radius: var(--radius-xl); overflow: hidden; background: var(--surface-2); }
+  .feat__img img { width: 100%; aspect-ratio: 3/2; object-fit: cover; transition: transform .6s var(--ease); }
+  .feat:hover img, .art:hover img { transform: scale(1.04); }
+  .feat__body { display: grid; gap: 0.9rem; justify-items: start; }
+  .feat h3 { font-family: var(--font-display); font-size: var(--fs-3xl); line-height: 1.1; }
+  .feat p { color: var(--ink-2); font-size: var(--fs-lg); }
+  .meta { display: inline-flex; align-items: center; gap: 0.6rem; font-size: var(--fs-sm); color: var(--ink-3); }
+  .tag { padding: 0.25rem 0.65rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong); font-weight: 700; font-size: var(--fs-xs); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+  .art { display: grid; gap: 0.6rem; align-content: start; text-decoration: none; }
+  .art__img { border-radius: var(--radius-lg); margin-bottom: 0.4rem; }
+  .art__img img { width: 100%; aspect-ratio: 10/7; object-fit: cover; transition: transform .6s var(--ease); }
+  .art h3 { font-size: var(--fs-lg); line-height: 1.3; }
+  .art:hover h3 { color: var(--accent); }
+  .art p { font-size: var(--fs-sm); color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .ask { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+  .ask p { color: var(--ink-2); margin-top: 0.4rem; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 760px) {
+    .ac-hero, .tools, .feat { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>

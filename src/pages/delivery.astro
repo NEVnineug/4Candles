@@ -1,0 +1,80 @@
+---
+import InfoPage from '../layouts/InfoPage.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+---
+<InfoPage
+  title="Доставка і оплата"
+  lead="Ми працюємо офіційно та відповідно до законодавства України. Відправляємо замовлення щодня — протягом 24 годин після оплати."
+  description="Умови доставки та оплати 4Candles: відправка щодня, доставка по Україні до відділення або кур’єром, самовивіз у Києві. Оплата карткою, на рахунок ФОП або накладеним платежем."
+  toc={[{ id: 'order', label: 'Як оформити замовлення' }, { id: 'payment', label: 'Способи оплати' }, { id: 'delivery', label: 'Доставка' }, { id: 'pickup', label: 'Самовивіз' }]}
+>
+  <section id="order" class="block">
+    <h2 class="block__h">Як оформити замовлення</h2>
+    <div class="cards">
+      <div class="card-i"><Icon name="bag" /><strong>На сайті</strong><p>Додайте товари в кошик і заповніть коротку форму — це займе пару хвилин.</p></div>
+      <div class="card-i"><Icon name="instagram" /><strong>У Direct в Instagram</strong><p>Напишіть нам <a href={site.instagram.href} target="_blank" rel="noopener">{site.instagram.handle}</a> — допоможемо зібрати замовлення.</p></div>
+    </div>
+    <p class="note"><Icon name="info" size={18} /> <span>Погоджуючи перелік товарів, вартість і доставку в Instagram, ви автоматично погоджуєтеся з умовами <a href="/oferta/">публічної оферти</a>. Оплата замовлення також підтверджує прийняття умов договору.</span></p>
+  </section>
+
+  <section id="payment" class="block">
+    <h2 class="block__h">Способи оплати</h2>
+    <ul class="list-i">
+      <li><Icon name="card" /><div><strong>Онлайн-оплата карткою на сайті</strong><span>Visa, Mastercard, Apple Pay, Google Pay, monopay</span></div></li>
+      <li><Icon name="building" /><div><strong>На розрахунковий рахунок ФОП (IBAN)</strong><span>Реквізити надішлемо після підтвердження замовлення</span></div></li>
+      <li><Icon name="card" /><div><strong>На картку ФОП</strong><span>Переказ за реквізитами</span></div></li>
+      <li><Icon name="package" /><div><strong>Накладений платіж</strong><span>З передоплатою від 200 грн</span></div></li>
+    </ul>
+    <p class="note note--warn"><Icon name="clock" size={18} /> <span>Якщо оплата не надходить, замовлення може бути скасоване.</span></p>
+  </section>
+
+  <section id="delivery" class="block">
+    <h2 class="block__h">Доставка</h2>
+    <p class="muted-p">Доставка здійснюється транспортними компаніями по всій Україні. Термін доставки залежить від обраної служби перевезення.</p>
+    <div class="cards cards--3">
+      <div class="card-i"><Icon name="package" /><strong>До відділення</strong><p>або поштомату перевізника</p></div>
+      <div class="card-i"><Icon name="truck" /><strong>Кур’єром</strong><p>за вашою адресою</p></div>
+      <div class="card-i"><Icon name="store" /><strong>Самовивіз</strong><p>з нашої точки видачі в Києві</p></div>
+    </div>
+    <p class="note"><Icon name="shield" size={18} /> <span>Разом із товаром ви отримуєте всі необхідні документи відповідно до законодавства України.</span></p>
+  </section>
+
+  <section id="pickup" class="block">
+    <h2 class="block__h">Самовивіз у Києві</h2>
+    <div class="pickup">
+      <div>
+        <p><strong>{site.address.full}</strong></p>
+        <ul class="schedule">{site.schedule.map((s) => <li><span>{s.days}</span><strong>{s.hours}</strong></li>)}</ul>
+        <a class="btn btn--ghost btn--sm" href={site.address.mapUrl} target="_blank" rel="noopener"><Icon name="pin" /> Відкрити на карті</a>
+      </div>
+    </div>
+  </section>
+</InfoPage>
+
+<style>
+  .block + .block { margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem); }
+  .block__h { font-family: var(--font-display); font-size: var(--fs-2xl); margin-bottom: 1.25rem; }
+  .muted-p { color: var(--ink-2); margin-bottom: 1.25rem; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .cards--3 { grid-template-columns: repeat(3, 1fr); }
+  .card-i { display: grid; gap: 0.35rem; padding: 1.35rem; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); }
+  .card-i :global(svg) { color: var(--accent); margin-bottom: 0.4rem; }
+  .card-i p { color: var(--ink-2); font-size: var(--fs-sm); }
+  .card-i a { color: var(--accent); }
+  .list-i { list-style: none; display: grid; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+  .list-i li { display: flex; gap: 1rem; align-items: flex-start; padding: 1.1rem 1.25rem; }
+  .list-i li + li { border-top: 1px solid var(--line); }
+  .list-i :global(svg) { flex: none; color: var(--accent); margin-top: 2px; }
+  .list-i div { display: grid; }
+  .list-i span { font-size: var(--fs-sm); color: var(--ink-3); }
+  .note { display: flex; gap: 0.65rem; align-items: flex-start; margin-top: 1rem; padding: 1rem 1.15rem; border-radius: var(--radius); background: var(--sage-soft); color: var(--sage); font-size: var(--fs-sm); line-height: 1.55; }
+  .note :global(svg) { flex: none; margin-top: 2px; }
+  .note a { color: inherit; font-weight: 700; }
+  .note--warn { background: var(--accent-soft); color: var(--accent-strong); }
+  .pickup { padding: 1.5rem; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); }
+  .pickup > div { display: grid; gap: 1rem; justify-items: start; }
+  .schedule { list-style: none; display: grid; gap: 0.35rem; width: 100%; max-width: 380px; }
+  .schedule li { display: flex; justify-content: space-between; gap: 1rem; font-size: var(--fs-sm); padding-bottom: 0.35rem; border-bottom: 1px dashed var(--line); }
+  @media (max-width: 680px) { .cards, .cards--3 { grid-template-columns: 1fr; } }
+</style>

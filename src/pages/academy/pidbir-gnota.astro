@@ -1,0 +1,207 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { wickTable } from '../../data/academy';
+import { productsIn, formatPrice } from '../../lib/catalog';
+
+const norm = (s: string) =>
+  s.toLowerCase()
+    .replace(/[ʼ'’"«»]/g, '')
+    .replace(/(\d)\s*[x×]\s*(\d)/g, '$1 $2')
+    .replace(/ґніт бавовняний навощений з тримачем/g, '')
+    .replace(/[^a-zа-яіїєґ0-9]+/g, ' ')
+    .trim();
+const wicks = productsIn('gnoty');
+const rows = wickTable.map((r) => {
+  const p = wicks.find((w) => norm(w.name) === norm(r.name));
+  return { ...r, product: p ? { slug: p.slug, price: Math.min(...p.variants.map((v) => v.price)), available: p.available, image: p.images[0]?.sm } : null };
+});
+const holders = wicks.filter((p) => /тримач|наклейк/i.test(p.name) && !/^Ґніт/.test(p.name)).slice(0, 6);
+---
+<Base
+  title="Таблиця підбору ґнота за діаметром тари"
+  description="Інтерактивна таблиця підбору ґнота для соєвої свічки: вкажіть діаметр тари — побачите дерев’яні та бавовняні ґноти, що підходять (CandleScience Stabilo CD, LX, Makesy WoodenWick)."
+>
+  <div class="container page-hero">
+    <Breadcrumbs items={[{ label: 'Академія', href: '/academy/' }, { label: 'Підбір ґнота' }]} />
+    <div class="t-hero">
+      <span class="t-hero__i"><Icon name="ruler" size={28} /></span>
+      <div>
+        <p class="eyebrow">Інструмент</p>
+        <h1>Підбір ґнота за діаметром тари</h1>
+        <p class="lead">Ґніт — найважливіше в свічці. Правильний розмір забезпечує рівне горіння без тунелю й кіптяви. Вкажіть діаметр тари — ми покажемо, що підходить.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container wick" data-wick>
+    <div class="wick__panel">
+      <div class="field">
+        <label class="field__label" for="dia">Діаметр тари, см</label>
+        <div class="dia">
+          <input id="dia" type="range" min="2" max="10" step="0.5" value="7" data-dia-range />
+          <div class="dia__num"><input class="input" type="number" min="2" max="10" step="0.5" value="7" inputmode="decimal" data-dia-num aria-label="Діаметр у сантиметрах" /><span>см</span></div>
+        </div>
+        <p class="field__hint">Міряйте внутрішній діаметр по верху тари.</p>
+      </div>
+      <div class="field">
+        <span class="field__label">Тип ґнота</span>
+        <div class="seg" role="radiogroup" aria-label="Тип ґнота">
+          <label><input type="radio" name="type" value="all" checked /><span>Усі</span></label>
+          <label><input type="radio" name="type" value="cotton" /><span>Бавовняні</span></label>
+          <label><input type="radio" name="type" value="wood" /><span>Дерев’яні</span></label>
+        </div>
+      </div>
+      <div class="wick__result" aria-live="polite"><strong data-wick-count>0</strong><span data-wick-label>ґнотів підходить</span></div>
+      <div class="wick__tips">
+        <p><Icon name="info" size={16} /> <span>Для тари понад <strong>9–10 см</strong> використовуйте 2–3 ґноти.</span></p>
+        <p><Icon name="flame" size={16} /> <span>Дерев’яні ґноти дають приємне потріскування, бавовняні — стабільне рівне полум’я.</span></p>
+        <p><Icon name="droplet" size={16} /> <span>Велика кількість аромаолії чи барвника може потребувати ґніт на розмір більше.</span></p>
+      </div>
+    </div>
+
+    <div class="wick__table">
+      <table>
+        <thead><tr><th scope="col">Ґніт</th><th scope="col">Тип</th><th scope="col">Діаметр тари</th><th scope="col"><span class="sr">Купити</span></th></tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr data-min={r.min} data-max={r.max} data-type={r.type}>
+              <td>
+                <div class="w-name">
+                  {r.product?.image ? <img src={r.product.image} alt="" width="40" height="40" loading="lazy" /> : <span class="w-ph"><Icon name="wick" size={18} /></span>}
+                  <span>{r.name}{r.note && <small>{r.note}</small>}</span>
+                </div>
+              </td>
+              <td><span class={`w-type w-type--${r.type}`}>{r.type === 'wood' ? 'Дерев’яний' : 'Бавовняний'}</span></td>
+              <td class="w-range">
+                <span class="w-range__txt">{String(r.min).replace('.', ',')}–{String(r.max).replace('.', ',')} см</span>
+                <span class="w-bar" aria-hidden="true"><i style={`left:${((r.min - 2) / 8) * 100}%;width:${((r.max - r.min) / 8) * 100}%`}></i></span>
+              </td>
+              <td class="w-buy">
+                {r.product ? (
+                  <a class:list={['btn', 'btn--sm', { 'btn--ghost': !r.product.available }]} href={`/product/${r.product.slug}/`}>{r.product.available ? `від ${formatPrice(r.product.price)}` : 'Очікується'}</a>
+                ) : (
+                  <a class="link-arrow" href="/catalog/gnoty/">Каталог</a>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div class="w-empty" data-wick-empty hidden>
+        <p>Для такого діаметра одного ґнота замало. Використайте 2–3 ґноти або напишіть нам — підберемо.</p>
+      </div>
+    </div>
+  </div>
+
+  {holders.length > 0 && (
+    <section class="section section--alt">
+      <div class="container">
+        <h2 class="h2">Не забудьте тримачі й наклейки</h2>
+        <div class="holders">
+          {holders.map((h) => (
+            <a href={`/product/${h.slug}/`}><img src={h.images[0]?.sm} alt="" width="64" height="64" loading="lazy" /><span>{h.name}<strong>{formatPrice(Math.min(...h.variants.map((v) => v.price)))}</strong></span></a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>
+
+<script>
+  import { plural } from '../../lib/store';
+  const root = document.querySelector<HTMLElement>('[data-wick]')!;
+  const range = root.querySelector<HTMLInputElement>('[data-dia-range]')!;
+  const num = root.querySelector<HTMLInputElement>('[data-dia-num]')!;
+  const rows = Array.from(root.querySelectorAll<HTMLTableRowElement>('tbody tr'));
+  const count = root.querySelector<HTMLElement>('[data-wick-count]')!;
+  const label = root.querySelector<HTMLElement>('[data-wick-label]')!;
+  const empty = root.querySelector<HTMLElement>('[data-wick-empty]')!;
+  const params = new URLSearchParams(location.search);
+  if (params.get('d')) range.value = num.value = params.get('d')!;
+
+  function update() {
+    const d = parseFloat(num.value.replace(',', '.'));
+    const type = root.querySelector<HTMLInputElement>('input[name="type"]:checked')!.value;
+    let n = 0;
+    rows.forEach((r) => {
+      const ok = !isNaN(d) && d >= +r.dataset.min! && d <= +r.dataset.max!;
+      const typeOk = type === 'all' || r.dataset.type === type;
+      r.hidden = !(ok && typeOk);
+      if (ok && typeOk) n++;
+    });
+    count.textContent = String(n);
+    label.textContent = `${plural(n, 'ґніт підходить', 'ґноти підходять', 'ґнотів підходить')} для ${isNaN(d) ? '—' : String(d).replace('.', ',')} см`;
+    empty.hidden = n > 0;
+    root.style.setProperty('--dia', String(((d - 2) / 8) * 100));
+    const u = new URL(location.href);
+    u.searchParams.set('d', String(d));
+    history.replaceState(null, '', u);
+  }
+  range.addEventListener('input', () => { num.value = range.value; update(); });
+  num.addEventListener('input', () => { range.value = num.value; update(); });
+  root.addEventListener('change', (e) => { if ((e.target as HTMLInputElement).name === 'type') update(); });
+  update();
+</script>
+
+<style>
+  .t-hero { display: flex; gap: 1.25rem; align-items: flex-start; margin-top: 1.25rem; max-width: 900px; }
+  .t-hero__i { width: 64px; height: 64px; flex: none; display: grid; place-items: center; border-radius: 18px; background: var(--ink); color: var(--flame-1); }
+  .t-hero h1 { margin: 0.25rem 0 0.75rem; }
+  .wick { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 2rem; align-items: start; padding-bottom: clamp(3rem, 2rem + 3vw, 5rem); }
+  .wick__panel { position: sticky; top: calc(var(--header-h) + 1.25rem); display: grid; gap: 1.5rem; padding: 1.5rem; border-radius: var(--radius-xl); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+  .dia { display: grid; gap: 0.75rem; }
+  .dia input[type='range'] { width: 100%; accent-color: var(--accent); }
+  .dia__num { display: flex; align-items: center; gap: 0.5rem; }
+  .dia__num .input { width: 96px; padding-block: 0.4rem; font-size: var(--fs-xl); font-weight: 800; text-align: center; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 999px; background: var(--surface-2); }
+  .seg label { position: relative; cursor: pointer; }
+  .seg input { position: absolute; opacity: 0; }
+  .seg span { display: block; text-align: center; padding: 0.5rem 0.25rem; border-radius: 999px; font-size: var(--fs-sm); font-weight: 700; color: var(--ink-2); transition: all .2s; }
+  .seg input:checked + span { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .seg input:focus-visible + span { outline: 2px solid var(--accent); }
+  .wick__result { display: flex; align-items: center; gap: 0.75rem; line-height: 1.3; padding: 1rem; border-radius: var(--radius); background: var(--accent-soft); color: var(--accent-strong); font-weight: 700; }
+  .wick__result strong { font-family: var(--font-display); font-size: var(--fs-3xl); line-height: 1; flex: none; }
+  .wick__tips { display: grid; gap: 0.6rem; font-size: var(--fs-sm); color: var(--ink-2); }
+  .wick__tips p { display: flex; gap: 0.5rem; }
+  .wick__tips :global(svg) { flex: none; margin-top: 3px; color: var(--accent); }
+  .wick__table { border-radius: var(--radius-xl); border: 1px solid var(--line); background: var(--surface); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+  th { text-align: left; padding: 0.85rem 1rem; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); background: var(--surface-2); }
+  td { padding: 0.75rem 1rem; border-top: 1px solid var(--line); vertical-align: middle; }
+  tr[hidden] { display: none; }
+  .w-name { display: flex; align-items: center; gap: 0.75rem; font-weight: 600; }
+  .w-name img, .w-ph { width: 40px; height: 40px; border-radius: 8px; flex: none; object-fit: cover; background: var(--surface-2); display: grid; place-items: center; color: var(--ink-3); }
+  .w-name small { display: block; font-weight: 500; color: var(--ink-3); }
+  .w-type { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; }
+  .w-type--wood { background: var(--accent-soft); color: var(--accent-strong); }
+  .w-type--cotton { background: var(--sage-soft); color: var(--sage); }
+  .w-range { min-width: 150px; }
+  .w-range__txt { font-weight: 700; white-space: nowrap; }
+  .w-bar { position: relative; display: block; height: 6px; margin-top: 0.4rem; border-radius: 999px; background: var(--surface-2); }
+  .w-bar i { position: absolute; top: 0; bottom: 0; border-radius: inherit; background: var(--accent); }
+  .w-bar::after { content: ''; position: absolute; top: -3px; bottom: -3px; width: 2px; left: calc(var(--dia, 50) * 1%); background: var(--ink); border-radius: 2px; }
+  .w-buy { text-align: right; white-space: nowrap; }
+  .w-empty { padding: 2rem; text-align: center; color: var(--ink-2); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .holders { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem; margin-top: 1.5rem; }
+  .holders a { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); text-decoration: none; font-size: var(--fs-sm); font-weight: 600; }
+  .holders a:hover { border-color: var(--ink); }
+  .holders img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; }
+  .holders strong { display: block; color: var(--accent); }
+  @media (max-width: 900px) {
+    .wick { grid-template-columns: 1fr; }
+    .wick__panel { position: sticky; top: calc(var(--header-h) + 0.5rem); z-index: 5; gap: 1rem; padding: 1rem; }
+    .wick__tips, .wick__panel .field__hint { display: none; }
+    .wick__result strong { font-size: var(--fs-2xl); }
+  }
+  @media (max-width: 640px) {
+    thead { display: none; }
+    tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.6rem 0.75rem; padding: 0.85rem 1rem; border-top: 1px solid var(--line); }
+    tr[hidden] { display: none; }
+    td { padding: 0; border: 0; }
+    td:first-child { grid-column: 1 / -1; }
+    .w-range { min-width: 0; }
+  }
+</style>

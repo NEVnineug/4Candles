@@ -200,7 +200,8 @@ const starter = products.find((p) => /starter kit/i.test(p.name));
     transition: background-color 0.2s, color 0.2s;
   }
   .nav__link:hover { color: var(--ink); background: var(--surface-2); }
-  .nav__link[aria-current='page'] { color: var(--ink); }
+  .nav__link[aria-current='page']:not(.nav__link--mega) { color: var(--ink); }
+  .nav__link--mega[aria-current='page'] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
   .nav__link[aria-current='page']:not(.nav__link--mega)::after { content: ''; width: 5px; height: 5px; border-radius: 99px; background: var(--accent); margin-left: 0.15rem; }
   .nav__link--mega { background: var(--ink); color: #fff; padding: 0 1rem 0 0.9rem; margin-right: 0.5rem; }
   .nav__link--mega:hover, .nav__link--mega[aria-expanded='true'] { background: #2f2a25; color: #fff; }

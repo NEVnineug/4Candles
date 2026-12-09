@@ -1,35 +1,161 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { categories } from '../lib/catalog';
+import { categories, products, formatPrice } from '../lib/catalog';
+
+const starter = products.find((p) => /starter kit/i.test(p.name));
 ---
 <Base title="Сторінку не знайдено" noindex>
-  <section class="container nf">
-    <div class="nf__flame" aria-hidden="true">
-      <span>4</span>
-      <svg viewBox="0 0 40 64" width="64" height="104"><path class="f1" d="M20 2C26 14 36 22 36 38a16 16 0 0 1-32 0C4 26 14 20 20 2Z" /><path class="f2" d="M20 24c3 6 8 10 8 17a8 8 0 0 1-16 0c0-6 5-10 8-17Z" /></svg>
-      <span>4</span>
-    </div>
-    <h1>Цю свічку вже задули</h1>
-    <p class="lead">Сторінку переміщено або видалено. Можливо, ви переходили за старим посиланням — пошукайте товар або перейдіть до каталогу.</p>
-    <div class="nf__cta">
-      <button class="btn btn--lg" type="button" data-open-search><Icon name="search" /> Шукати товар</button>
-      <a class="btn btn--lg btn--ghost" href="/catalog/">До каталогу</a>
-    </div>
-    <div class="nf__cats">
-      {categories.slice(0, 8).map((c) => <a class="chip" href={`/catalog/${c.slug}/`}>{c.name}</a>)}
+  <section class="c404" id="c404">
+    <div class="container c404__inner">
+      <div class="c404__stage">
+        <svg viewBox="0 0 520 300" focusable="false">
+        <title id="c404-art-t">Ілюстрація: свічка в банці замість нуля у числі 404, щойно задута — з ґнота піднімається дим</title>
+        <defs>
+        <radialGradient id="c404Glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#f8cf7a" stop-opacity=".75"/>
+        <stop offset=".45" stop-color="#f3a640" stop-opacity=".22"/>
+        <stop offset="1" stop-color="#f3a640" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="c404Flame" cx="50%" cy="72%" r="60%">
+        <stop offset="0" stop-color="#fffbe9"/>
+        <stop offset=".45" stop-color="#ffe7a3"/>
+        <stop offset=".8" stop-color="#f3a640"/>
+        <stop offset="1" stop-color="#b8611c"/>
+        </radialGradient>
+        <linearGradient id="c404Glass" x1="0" x2="1">
+        <stop offset="0" stop-color="#b8743a" stop-opacity=".55"/>
+        <stop offset=".18" stop-color="#d9a36a" stop-opacity=".28"/>
+        <stop offset=".55" stop-color="#c98b4f" stop-opacity=".22"/>
+        <stop offset="1" stop-color="#8c4813" stop-opacity=".55"/>
+        </linearGradient>
+        <linearGradient id="c404Wax" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff8ec"/>
+        <stop offset="1" stop-color="#efe2cd"/>
+        </linearGradient>
+        </defs>
+        <ellipse cx="260" cy="286" rx="175" ry="9" fill="#1a1714" opacity=".07"/>
+        <text class="c404__num" x="118" y="268" text-anchor="middle">4</text>
+        <text class="c404__num" x="402" y="268" text-anchor="middle">4</text>
+        <g class="c404__btn" id="c404-candle" role="button" tabindex="0" aria-pressed="false" aria-label="Запалити свічку" aria-describedby="c404-art-t">
+        <circle class="c404__glow" cx="260" cy="150" r="150" fill="url(#c404Glow)"/>
+        <path class="c404__glass" d="M192 112h136v150a22 22 0 0 1-22 22H214a22 22 0 0 1-22-22Z" fill="url(#c404Glass)" stroke="#8c4813" stroke-opacity=".35" stroke-width="1.5"/>
+        <path d="M198 154h124v106a18 18 0 0 1-18 18H216a18 18 0 0 1-18-18Z" fill="url(#c404Wax)"/>
+        <ellipse cx="260" cy="154" rx="62" ry="9" fill="#f3e6d1"/>
+        <ellipse cx="260" cy="154" rx="16" ry="3.2" fill="#e5d3b6"/>
+        <path d="M260 154v-18c0-4 3-6 4-9" fill="none" stroke="#2b2420" stroke-width="3" stroke-linecap="round"/>
+        <circle class="c404__ember" cx="264" cy="127" r="2.2"/>
+        <rect x="190" y="104" width="140" height="12" rx="6" fill="#d9a36a" fill-opacity=".35" stroke="#8c4813" stroke-opacity=".3"/>
+        <path d="M206 128v120" stroke="#fff" stroke-opacity=".45" stroke-width="6" stroke-linecap="round"/>
+        <path d="M218 136v30" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>
+        <rect x="216" y="190" width="88" height="62" rx="6" fill="#fbf8f3" stroke="#e7dfd3"/>
+        <text x="260" y="212" text-anchor="middle" style="font-family:var(--font-display);font-weight:700;font-size:15px;fill:#1a1714">4Candles</text>
+        <text x="260" y="228" text-anchor="middle" style="font-family:var(--font-body);font-size:8.5px;letter-spacing:.12em;fill:#6f665d">№ 404</text>
+        <text x="260" y="242" text-anchor="middle" style="font-family:var(--font-display);font-style:italic;font-size:8.4px;fill:#a6561a">загублене посилання</text>
+        <g class="c404__smoke" aria-hidden="true">
+        <path d="M260 126c-6-10 6-16 0-26s6-16 0-26"/>
+        <path d="M261 124c7-9-5-15 2-25s-5-16 1-26"/>
+        <path d="M259 126c-4-8 5-13 0-21s4-12-1-20"/>
+        </g>
+        <g class="c404__flame" aria-hidden="true">
+        <g class="c404__flame-in">
+        <path d="M260 78c-10 18-16 32-16 46 0 11 7 18 16 21 9-3 16-10 16-21 0-14-6-28-16-46Z" fill="url(#c404Flame)"/>
+        <path d="M260 112c-4 7-6 13-6 18 0 5 2.6 8.4 6 10 3.4-1.6 6-5 6-10 0-5-2-11-6-18Z" fill="#fff" opacity=".85"/>
+        </g>
+        </g>
+        </g>
+        <g transform="translate(336 274) rotate(-8)" aria-hidden="true">
+        <rect x="0" y="-3" width="62" height="5" rx="2.5" fill="#d9b98c"/>
+        <path d="M62 -1.5c3-2 7-2 9 .5 1.6 2-1 4-4 4.2-2.6.2-4.4-.6-5-1.7Z" fill="#2b2420"/>
+        </g>
+        <g aria-hidden="true" fill="#e48a2c" opacity=".5">
+        <circle cx="160" cy="70" r="2"/>
+        <circle cx="372" cy="58" r="1.6"/>
+        <circle cx="420" cy="104" r="1.2"/>
+        <circle cx="96" cy="120" r="1.2"/>
+        </g>
+        </svg>
+        </div>
+      <p class="c404__hint" id="c404-hint"><Icon name="flame" size={16} /><span>Натисніть на свічку, щоб запалити її знову</span></p>
+      <p class="eyebrow">Помилка 404</p>
+      <h1>Цю свічку <em>вже задули</em></h1>
+      <p class="lead">Сторінку переміщено або видалено. Можливо, ви переходили за старим посиланням — пошукайте товар або перейдіть до каталогу.</p>
+      <div class="c404__cta">
+        <button class="btn btn--lg" type="button" data-open-search><Icon name="search" /> Шукати товар</button>
+        <a class="btn btn--lg btn--ghost" href="/catalog/">До каталогу</a>
+      </div>
+      <p class="c404__label">Або оберіть розділ</p>
+      <div class="c404__cats">
+        {categories.slice(0, 8).map((c) => <a class="chip" href={`/catalog/${c.slug}/`}>{c.name}</a>)}
+      </div>
+      {starter && (
+        <a class="c404__starter" href={`/product/${starter.slug}/`}>
+          <span class="c404__starter-ic"><Icon name="sparkles" /></span>
+          <span><strong>Тільки починаєте?</strong><small>Starter kit + практичний гайд — усе для першої свічки · {formatPrice(starter.priceMin)}</small></span>
+        </a>
+      )}
     </div>
   </section>
 </Base>
 
 <style>
-  .nf { display: grid; justify-items: center; text-align: center; gap: 1.25rem; padding-block: clamp(3rem, 2rem + 5vw, 7rem); }
-  .nf__flame { display: flex; align-items: flex-end; gap: 0.5rem; font-family: var(--font-display); font-size: clamp(6rem, 4rem + 8vw, 10rem); font-weight: 900; line-height: 0.8; color: var(--ink); }
-  .nf__flame svg { margin-bottom: 0.6rem; }
-  .f1 { fill: var(--flame-2); opacity: 0.35; }
-  .f2 { fill: var(--accent); opacity: 0.35; }
-  .nf h1 { font-family: var(--font-display); font-size: var(--fs-3xl); }
-  .nf .lead { max-width: 52ch; }
-  .nf__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
-  .nf__cats { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; max-width: 720px; margin-top: 1rem; }
+.c404{position:relative;overflow:hidden;text-align:center;padding-block:clamp(2.5rem,1.5rem + 4vw,5.5rem) clamp(3rem,2rem + 5vw,6.5rem);background:radial-gradient(60% 55% at 50% 30%,var(--surface-2) 0%,transparent 70%)}
+.c404__inner{display:grid;justify-items:center;gap:1.1rem}
+.c404__stage{position:relative;width:min(620px,100%);margin-bottom:.25rem}
+.c404__stage svg{display:block;width:100%;height:auto;overflow:visible}
+.c404__num{font-family:var(--font-display);font-weight:900;font-size:190px;fill:var(--ink)}
+.c404__btn{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.c404__btn:focus-visible .c404__glass{stroke:var(--accent);stroke-width:3}
+.c404__glow{opacity:0;transition:opacity .9s var(--ease)}
+.c404__flame{transform-origin:260px 132px;transform:scale(0);opacity:0;transition:transform .5s var(--ease),opacity .35s}
+.c404__flame-in{transform-origin:260px 132px;animation:c404Flicker 2.2s ease-in-out infinite}
+.c404__smoke path{fill:none;stroke:#8a8178;stroke-linecap:round;stroke-width:2.2;opacity:0;animation:c404Smoke 4.2s ease-out infinite}
+.c404__smoke path:nth-child(2){animation-delay:1.4s;stroke-width:1.8}
+.c404__smoke path:nth-child(3){animation-delay:2.8s;stroke-width:1.5}
+.c404__ember{fill:#e48a2c;animation:c404Ember 2.4s ease-in-out infinite}
+.c404.is-lit .c404__glow{opacity:1}
+.c404.is-lit .c404__flame{transform:scale(1);opacity:1}
+.c404.is-lit .c404__smoke,.c404.is-lit .c404__ember{display:none}
+.c404.is-lit .c404__num{fill:var(--accent-strong)}
+.c404__num{transition:fill .8s var(--ease)}
+.c404__hint{display:inline-flex;align-items:center;gap:.45rem;font-size:var(--fs-sm);color:var(--ink-3);margin-top:-.35rem}
+.c404__hint :global(svg){color:var(--flame-2)}
+.c404 .eyebrow{margin-top:.5rem}
+.c404 h1{font-family:var(--font-display);font-size:var(--fs-3xl);line-height:1.1;margin:0}
+.c404 h1 em{font-style:italic;color:var(--accent)}
+.c404 .lead{max-width:54ch;margin:0}
+.c404__cta{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem;margin-top:.5rem}
+.c404__cats{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;max-width:760px;margin-top:1.25rem}
+.c404__label{font-size:var(--fs-xs);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:1.5rem 0 -.5rem;font-weight:700}
+.c404__starter{display:flex;align-items:center;gap:1rem;text-align:left;margin-top:1.75rem;padding:.9rem 1.25rem .9rem .9rem;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);box-shadow:var(--shadow-sm);color:var(--ink);text-decoration:none;transition:box-shadow .2s var(--ease),transform .2s var(--ease)}
+.c404__starter:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.c404__starter-ic{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:14px;background:var(--accent-soft);color:var(--accent)}
+.c404__starter small{display:block;color:var(--ink-3);font-size:var(--fs-sm)}
+@keyframes c404Flicker{0%,100%{transform:scale(1,1) rotate(0)}25%{transform:scale(.96,1.05) rotate(-2deg)}50%{transform:scale(1.03,.97) rotate(1.5deg)}75%{transform:scale(.98,1.04) rotate(-1deg)}}
+@keyframes c404Smoke{0%{opacity:0;transform:translateY(6px)}20%{opacity:.55}100%{opacity:0;transform:translateY(-38px)}}
+@keyframes c404Ember{0%,100%{opacity:.9}50%{opacity:.35}}
+@media (max-width:560px){.c404__num{font-size:170px}.c404__cta .btn{flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){.c404 *{animation:none!important;transition:none!important}.c404__smoke path{opacity:.4}}
 </style>
+
+<script>
+  const section = document.getElementById('c404');
+  const candle = document.getElementById('c404-candle');
+  const hint = document.querySelector('#c404-hint span');
+
+  function toggle() {
+    if (!section || !candle) return;
+    const on = section.classList.toggle('is-lit');
+    candle.setAttribute('aria-pressed', String(on));
+    candle.setAttribute('aria-label', on ? 'Задути свічку' : 'Запалити свічку');
+    if (hint) hint.textContent = on ? 'Ось так затишніше. А тепер — до каталогу' : 'Натисніть на свічку, щоб запалити її знову';
+  }
+
+  candle?.addEventListener('click', toggle);
+  candle?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      toggle();
+    }
+  });
+</script>
